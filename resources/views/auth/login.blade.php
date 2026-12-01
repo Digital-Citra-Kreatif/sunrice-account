@@ -1,5 +1,5 @@
 {{--
-    Sign in: with a password; with an emailed code ($codes: the first button, sending the same email, and the way in for a new address while $registration)
+    Sign in: with a password; with an emailed code ($codes: the first button, sending the same email, and the way in for a new address while $codeRegistration)
     and Google ($google) while they're on. $captcha (the widget, empty when off), $registration,
     $verifyEmail, $adminLogin (the admin's sign-in, while the site shares its guard; else null).
 --}}
@@ -25,7 +25,7 @@
             </label>
             @if ($codes)
                 {{-- The one-field way in, first: the same email, without a password. It makes a new address's account too. --}}
-                @if ($registration)
+                @if ($codeRegistration ?? $registration)
                     <p class="account-auth__hint">{{ __('account::auth.login.code_hint') }}</p>
                 @endif
                 <button type="submit" class="account-button account-button--primary" formaction="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.code.send') }}" formnovalidate>{{ __('account::auth.login.with_code') }}</button>

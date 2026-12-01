@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Integrations can opt into named Accounts portals with independent account creation rules for
+  the registration form, emailed codes and Google. Existing sign-in methods and saved settings
+  still apply. The auth URL helpers accept `portal:`, and codes and Google callbacks retain the
+  initiating portal. See the [portal signup policy](docs/index.md#portal-signup-policy).
+
 ## 0.2.1 (2026-11-27)
 
 - **Enter signs in with the password again.** With "Continue with an emailed code" drawn first, Enter

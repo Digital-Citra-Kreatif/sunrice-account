@@ -7,6 +7,7 @@ namespace Sunrice\Account\Http\Controllers\Auth;
 use Illuminate\Http\Request;
 use Sunrice\Account\Http\Middleware\Authenticate;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Cms\Support\Locales;
 
@@ -19,7 +20,7 @@ final class Redirects
      */
     public static function afterSignIn(Request $request): string
     {
-        $intended = $request->session()->pull(Authenticate::INTENDED);
+        $intended = $request->session()->pull(self::intendedKey($request));
         if (is_string($intended) && self::onThisSite($request, $intended)) {
             return $intended;
         }
@@ -41,16 +42,33 @@ final class Redirects
         $return = $request->query('return');
         $target = is_string($return) && $return !== '' ? self::siteUrl($request, $return) : null;
         if ($target !== null && $request->hasSession()) {
-            $request->session()->put(Authenticate::INTENDED, $target);
+            self::setIntended($request, $target);
         }
     }
 
     /** Where the visitor was going, when a page noted it (not taken out of the session). */
     public static function intended(Request $request): ?string
     {
-        $intended = $request->hasSession() ? $request->session()->get(Authenticate::INTENDED) : null;
+        $intended = $request->hasSession() ? $request->session()->get(self::intendedKey($request)) : null;
 
         return is_string($intended) && self::onThisSite($request, $intended) ? $intended : null;
+    }
+
+    public static function setIntended(Request $request, string $url, ?string $portal = null): void
+    {
+        $request->session()->put(self::intendedKey($request, $portal), $url);
+    }
+
+    public static function clearIntended(Request $request): void
+    {
+        $request->session()->forget(self::intendedKey($request));
+    }
+
+    private static function intendedKey(Request $request, ?string $portal = null): string
+    {
+        $portal ??= AuthPortal::current($request);
+
+        return $portal === null ? Authenticate::INTENDED : 'account.portal_intended.'.$portal;
     }
 
     /** The home page in the current language. */

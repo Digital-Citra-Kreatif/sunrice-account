@@ -8,11 +8,12 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Sunrice\Account\Emails\AccountEmail;
 use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Account\Routing\AuthPortal;
 
 /** The site's password reset link (not the admin's), in the language it was asked in. */
 final class ResetPasswordNotification extends AccountEmail
 {
-    public function __construct(#[\SensitiveParameter] public readonly string $token, string $lang)
+    public function __construct(#[\SensitiveParameter] public readonly string $token, string $lang, public readonly ?string $portal = null)
     {
         parent::__construct($lang);
     }
@@ -25,7 +26,8 @@ final class ResetPasswordNotification extends AccountEmail
     protected function build(MailMessage $mail, mixed $notifiable): MailMessage
     {
         $email = is_object($notifiable) && method_exists($notifiable, 'getEmailForPasswordReset') ? $notifiable->getEmailForPasswordReset() : '';
-        $url = AccountRoutes::url('sunrice.account.password.reset', ['token' => $this->token, 'email' => is_string($email) ? $email : ''], $this->lang);
+        $portal = ($this->portal ?? null) !== null && AuthPortal::exists($this->portal) ? $this->portal : null;
+        $url = AccountRoutes::url('sunrice.account.password.reset', ['token' => $this->token, 'email' => is_string($email) ? $email : ''], $this->lang, portal: $portal);
         $broker = config('sunrice-account.auth.passwords') ?: config('auth.defaults.passwords', 'users');
         $minutes = config('auth.passwords.'.(is_string($broker) ? $broker : 'users').'.expire', 60);
 

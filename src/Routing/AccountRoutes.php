@@ -6,11 +6,13 @@ namespace Sunrice\Account\Routing;
 
 use Closure;
 use Illuminate\Support\Facades\Route;
+use InvalidArgumentException;
 use Sunrice\Account\Http\Controllers\Auth\GoogleController;
 use Sunrice\Account\Http\Controllers\Auth\VerificationController;
 use Sunrice\Account\Http\Middleware\Authenticate;
 use Sunrice\Account\Http\Middleware\ForgetLocaleParameter;
 use Sunrice\Account\Http\Middleware\NoIndex;
+use Sunrice\Account\Http\Middleware\SetAuthPortal;
 use Sunrice\Account\Http\Middleware\SetSiteLocale;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Cms\Support\Locales;
@@ -31,6 +33,8 @@ use Sunrice\Cms\Support\Locales;
  */
 final class AccountRoutes
 {
+    private const PORTAL_SUFFIX = '.portal';
+
     public const LOCALE_SUFFIX = '.locale';
 
     /** @var list<array{routes: Closure(string): void, signedIn: bool}> */
@@ -62,12 +66,22 @@ final class AccountRoutes
 
     /**
      * An account URL in the current (or given) language:
-     * AccountRoutes::url('sunrice.account.dashboard').
+     * AccountRoutes::url('sunrice.account.dashboard'). Auth routes inherit the
+     * current portal, or can target a configured portal explicitly.
      *
      * @param  array<string, mixed>  $parameters
      */
-    public static function url(string $name, array $parameters = [], ?string $locale = null, bool $absolute = true): string
+    public static function url(string $name, array $parameters = [], ?string $locale = null, bool $absolute = true, ?string $portal = null): string
     {
+        if ($portal !== null && (! AuthPortal::exists($portal) || ! Route::has($name.self::PORTAL_SUFFIX))) {
+            throw new InvalidArgumentException("No account route {$name} for portal {$portal}.");
+        }
+        $portal ??= AuthPortal::current(request());
+        if ($portal !== null && Route::has($name.self::PORTAL_SUFFIX)) {
+            $name .= self::PORTAL_SUFFIX;
+            $parameters[AuthPortal::PARAMETER] = $portal;
+        }
+
         $locale ??= app()->getLocale();
         $segment = Locales::has($locale) ? (Locales::segments()[$locale] ?? $locale) : '';
         if ($segment !== '' && Route::has($name.self::LOCALE_SUFFIX)) {
@@ -121,6 +135,15 @@ final class AccountRoutes
         $this->registered = true;
         $this->group([['routes' => function (string $suffix): void {
             require __DIR__.'/../../routes/account.php';
+            require __DIR__.'/../../routes/auth.php';
+            $portals = AuthPortal::ids();
+            if ($portals !== []) {
+                Route::middleware(SetAuthPortal::class)->prefix('portal/{'.AuthPortal::PARAMETER.'}')
+                    ->whereIn(AuthPortal::PARAMETER, $portals)->group(function () use ($suffix): void {
+                        $suffix = self::PORTAL_SUFFIX.$suffix;
+                        require __DIR__.'/../../routes/auth.php';
+                    });
+            }
         }, 'signedIn' => false], ...$this->extensions]);
         $this->extensions = [];
         // The verification link: one fixed address (signed), its language in ?lang=.

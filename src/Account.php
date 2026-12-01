@@ -15,7 +15,6 @@ use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Emails\EmailSettings;
 use Sunrice\Account\Http\Controllers\Auth\Redirects;
-use Sunrice\Account\Http\Middleware\Authenticate;
 use Sunrice\Account\MyAccount\Dashboard;
 use Sunrice\Account\MyAccount\Fields;
 use Sunrice\Account\MyAccount\Navigation;
@@ -111,16 +110,17 @@ final class Account
      * like `/checkout` or a URL of this site; by default, or for anything
      * else, the page they asked for) once they've signed in.
      */
-    public function redirectToSignIn(?string $returnTo = null): RedirectResponse
+    public function redirectToSignIn(?string $returnTo = null, ?string $portal = null): RedirectResponse
     {
+        $login = AccountRoutes::url('sunrice.account.login', portal: $portal);
         $request = request();
         if ($request->hasSession()) {
             // Only an address on this site: a plugin passing on a visitor's ?return= can't make it an open redirect.
             $target = $returnTo === null ? null : Redirects::siteUrl($request, $returnTo);
-            $request->session()->put(Authenticate::INTENDED, $target ?? $request->fullUrl());
+            Redirects::setIntended($request, $target ?? $request->fullUrl(), $portal);
         }
 
-        return redirect(AccountRoutes::url('sunrice.account.login'));
+        return redirect($login);
     }
 
     /**
@@ -129,23 +129,23 @@ final class Account
      * path like `/checkout` or a URL of this site; by default the page the
      * link is on. Someone already signed in who follows it goes straight there.
      */
-    public function signInUrl(?string $returnTo = null): string
+    public function signInUrl(?string $returnTo = null, ?string $portal = null): string
     {
-        return $this->withReturn(AccountRoutes::url('sunrice.account.login'), $returnTo);
+        return $this->withReturn(AccountRoutes::url('sunrice.account.login', portal: $portal), $returnTo, $portal);
     }
 
     /** The registration page's address, coming back like signInUrl(). */
-    public function registerUrl(?string $returnTo = null): string
+    public function registerUrl(?string $returnTo = null, ?string $portal = null): string
     {
-        return $this->withReturn(AccountRoutes::url('sunrice.account.register'), $returnTo);
+        return $this->withReturn(AccountRoutes::url('sunrice.account.register', portal: $portal), $returnTo, $portal);
     }
 
-    private function withReturn(string $url, ?string $returnTo): string
+    private function withReturn(string $url, ?string $returnTo, ?string $portal): string
     {
         $request = request();
         $target = Redirects::siteUrl($request, $returnTo ?? $request->fullUrl());
         // Not back to an account page for guests: signing in would bounce off it.
-        if ($target === null || str_starts_with($target, AccountRoutes::url('sunrice.account.login')) || str_starts_with($target, AccountRoutes::url('sunrice.account.register'))) {
+        if ($target === null || str_starts_with($target, AccountRoutes::url('sunrice.account.login', portal: $portal)) || str_starts_with($target, AccountRoutes::url('sunrice.account.register', portal: $portal))) {
             return $url;
         }
         $path = (string) parse_url($target, PHP_URL_PATH);

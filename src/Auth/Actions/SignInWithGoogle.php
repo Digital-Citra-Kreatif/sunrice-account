@@ -11,7 +11,6 @@ use Laravel\Socialite\Two\User as OAuthUser;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Events\SignedIn;
-use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Admin\Security\AccountGuard;
 
 /**
@@ -25,14 +24,13 @@ final class SignInWithGoogle
     public const TABLE = 'account_social_accounts';
 
     public function __construct(
-        private AccountSettings $settings,
         private CreateProvenAccount $create,
         private VerifyEmail $verify,
         private AccountGuard $accounts,
     ) {}
 
     /** @return Authenticatable|string the signed-in account, or why not (no_account, staff, locked) */
-    public function handle(SocialUser $google, string $locale): Authenticatable|string
+    public function handle(SocialUser $google, string $locale, bool $allowCreation): Authenticatable|string
     {
         $id = (string) $google->getId();
         $email = Users::normalizeEmail((string) $google->getEmail());
@@ -43,13 +41,11 @@ final class SignInWithGoogle
         if (! $user instanceof Authenticatable && $email !== '' && $verified) {
             $user = Users::findByEmail($email);
         }
-        $created = false;
         if (! $user instanceof Authenticatable) {
-            if (! $this->settings->registration || $email === '' || ! $verified) {
+            if (! $allowCreation || $email === '' || ! $verified) {
                 return 'no_account';
             }
             $user = $this->create->handle($email, (string) $google->getName(), $locale);
-            $created = true;
         }
         if (SiteGuard::refusesStaff($user)) {
             return 'staff';

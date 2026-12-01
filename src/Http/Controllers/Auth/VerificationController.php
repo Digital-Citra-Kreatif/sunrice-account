@@ -17,8 +17,8 @@ use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\SignedIn;
-use Sunrice\Account\Http\Middleware\Authenticate;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\Captcha;
@@ -82,7 +82,12 @@ final class VerificationController
         $lang = $request->string('lang')->toString();
         $locale = Locales::has($lang) ? $lang : Locales::default();
         app()->setLocale($locale);
-        $user = URL::hasValidSignature($request) ? Users::model()::query()->find($id) : null;
+        $signed = URL::hasValidSignature($request);
+        $portal = $request->query('portal');
+        if ($signed && is_string($portal) && AuthPortal::exists($portal)) {
+            $request->attributes->set(AuthPortal::PARAMETER, $portal);
+        }
+        $user = $signed ? Users::model()::query()->find($id) : null;
         if (! $user instanceof Authenticatable || ! hash_equals(Verification::hash($user), $hash)) {
             // Expired, changed, or for an address the account no longer has: ask for a new one.
             return redirect()->to(AccountRoutes::url('sunrice.account.verification.notice', [], $locale))->with('account.error', __('account::auth.verify.invalid'));
@@ -107,8 +112,8 @@ final class VerificationController
         // else noted in this browser's session, else My Account.
         $return = $request->query('return');
         $target = is_string($return) && $return !== '' ? Redirects::siteUrl($request, $return) : null;
-        $target ??= $request->session()->has(Authenticate::INTENDED) ? Redirects::afterSignIn($request) : AccountRoutes::url('sunrice.account.dashboard', [], $locale);
-        $request->session()->forget(Authenticate::INTENDED);
+        $target ??= Redirects::intended($request) !== null ? Redirects::afterSignIn($request) : AccountRoutes::url('sunrice.account.dashboard', [], $locale);
+        Redirects::clearIntended($request);
 
         return redirect()->to($target)->with('account.status', __('account::auth.verify.done'));
     }

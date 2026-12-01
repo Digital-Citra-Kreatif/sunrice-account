@@ -15,6 +15,7 @@ use Sunrice\Account\Auth\LoginCodes;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
+use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Panel;
@@ -23,12 +24,15 @@ use Sunrice\Admin\Security\Captcha;
 /** Signing in with a password, and signing out. */
 final class LoginController
 {
-    public function show(): View
+    public function show(Request $request): View
     {
+        $portal = AuthPortal::current($request);
+
         return view(Layout::view('auth.login'), [
             'seoTitle' => __('account::auth.login.title'),
             'captcha' => app(Captcha::class)->widget(app()->getLocale()),
-            'registration' => app(AccountSettings::class)->registration,
+            'registration' => AuthPortal::allows('registrationForm', $portal),
+            'codeRegistration' => AuthPortal::allows('registrationByCode', $portal),
             'codes' => app(LoginCodes::class)->available(),
             'google' => Google::available(),
             'verifyEmail' => app(AccountSettings::class)->verifyEmail,
