@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Http\Controllers\Auth\Redirects;
 use Sunrice\Account\Notifications\VerifyEmailNotification;
+use Sunrice\Account\Routing\AuthPortal;
 
 /** Emails an unverified account its verification link: at most once a minute per account. */
 final class SendVerificationLink
@@ -26,7 +27,8 @@ final class SendVerificationLink
             return false;
         }
         RateLimiter::hit($key, 60);
-        Notification::send($user, new VerifyEmailNotification($locale, Redirects::intended(request())));
+        $request = request();
+        Notification::send($user, new VerifyEmailNotification($locale, Redirects::intended($request), AuthPortal::current($request)));
 
         return true;
     }

@@ -14,6 +14,7 @@ use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\MyAccount\Fields;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\Captcha;
@@ -21,9 +22,9 @@ use Sunrice\Admin\Security\Captcha;
 /** The registration form (while Settings → Accounts lets visitors register). */
 final class RegisterController
 {
-    public function show(AccountSettings $settings): View|RedirectResponse
+    public function show(Request $request, AccountSettings $settings): View|RedirectResponse
     {
-        if (! $settings->registration) {
+        if (! AuthPortal::allows('registrationForm', AuthPortal::current($request))) {
             return redirect()->to(AccountRoutes::url('sunrice.account.login'))->with('account.status', __('account::auth.register.closed'));
         }
 
@@ -39,7 +40,7 @@ final class RegisterController
 
     public function store(Request $request, AccountSettings $settings, RegisterAccount $register, SendVerificationLink $verification): RedirectResponse
     {
-        abort_unless($settings->registration, 404);
+        abort_unless(AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
         // 5 accounts an hour from one address.
         Throttle::check('register', $request, '', 1000, 5);
         if (! app(Captcha::class)->passes($request)) {

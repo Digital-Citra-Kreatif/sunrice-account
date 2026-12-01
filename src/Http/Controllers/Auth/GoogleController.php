@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Sunrice\Account\Auth\Actions\SignInWithGoogle;
 use Sunrice\Account\Auth\Google;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Cms\Support\Locales;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
 use Throwable;
@@ -16,32 +17,57 @@ use Throwable;
 /** Signing in with Google: off to Google, and back on one fixed callback URL. */
 final class GoogleController
 {
-    private const SESSION = 'account.google_locale';
+    private const SESSION = 'account.google';
+
+    private const LEGACY_LOCALE = 'account.google_locale';
 
     public function redirect(Request $request): SymfonyRedirect
     {
         abort_unless(Google::available(), 404);
-        $request->session()->put(self::SESSION, app()->getLocale());
+        $response = Google::driver()->redirect();
+        $request->session()->forget(self::LEGACY_LOCALE);
+        $request->session()->put(self::SESSION, [
+            'locale' => app()->getLocale(),
+            'portal' => AuthPortal::current($request),
+            'state' => $request->session()->get('state'),
+        ]);
 
-        return Google::driver()->redirect();
+        return $response;
     }
 
     public function callback(Request $request, SignInWithGoogle $signIn): RedirectResponse
     {
         abort_unless(Google::available(), 404);
         $stored = $request->session()->pull(self::SESSION);
-        $locale = is_string($stored) && Locales::has($stored) ? $stored : Locales::default();
+        $legacyLocale = $request->session()->pull(self::LEGACY_LOCALE);
+        $lang = is_array($stored) ? ($stored['locale'] ?? null) : $legacyLocale;
+        $locale = is_string($lang) && Locales::has($lang) ? $lang : Locales::default();
         app()->setLocale($locale);
-        $login = AccountRoutes::url('sunrice.account.login', [], $locale);
+
+        $portal = is_array($stored) ? ($stored['portal'] ?? null) : null;
+        $knownPortal = $portal === null || (is_string($portal) && AuthPortal::exists($portal));
+        $portal = $knownPortal && is_string($portal) ? $portal : null;
+        $login = AccountRoutes::url('sunrice.account.login', portal: $portal);
+        // Bind the portal to the state issued by this Accounts redirect. Socialite
+        // still validates its own session state when retrieving the Google user.
+        $state = is_array($stored) ? ($stored['state'] ?? null) : (is_string($legacyLocale) ? $request->session()->get('state') : null);
+        $provided = $request->query('state');
+        if (! $knownPortal || ! is_string($state) || $state === '' || ! is_string($provided) || ! hash_equals($state, $provided)) {
+            return redirect()->to($login)->withErrors(['email' => __('account::auth.google.failed')]);
+        }
+
         try {
             $google = Google::driver()->user();
         } catch (Throwable) {
             return redirect()->to($login)->withErrors(['email' => __('account::auth.google.failed')]);
         }
 
-        $result = $signIn->handle($google, $locale);
+        $result = $signIn->handle($google, $locale, AuthPortal::allows('registrationByGoogle', $portal));
         if (is_string($result)) {
             return redirect()->to($login)->withErrors(['email' => __('account::auth.google.'.$result)]);
+        }
+        if ($portal !== null) {
+            $request->attributes->set(AuthPortal::PARAMETER, $portal);
         }
         $request->session()->regenerate();
 

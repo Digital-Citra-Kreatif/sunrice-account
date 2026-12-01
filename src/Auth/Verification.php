@@ -24,7 +24,7 @@ final class Verification
     }
 
     /** The signed verification link of a user's current email, in a language, leading on to `$return` (an address of this site) once it has signed them in. */
-    public static function url(Model&Authenticatable $user, string $locale, ?string $return = null): string
+    public static function url(Model&Authenticatable $user, string $locale, ?string $return = null, ?string $portal = null): string
     {
         $minutes = config('auth.verification.expire', 1440);
 
@@ -33,6 +33,7 @@ final class Verification
             'hash' => self::hash($user),
             'lang' => $locale,
             // Where they were going when they registered: the link may be opened in another browser, without that session.
+            ...($portal !== null ? ['portal' => $portal] : []),
             ...($return !== null && $return !== '' ? ['return' => $return] : []),
         ]);
     }

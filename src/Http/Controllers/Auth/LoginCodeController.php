@@ -16,7 +16,7 @@ use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Routing\AccountRoutes;
-use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\Captcha;
@@ -31,6 +31,8 @@ final class LoginCodeController
 
     /** Whether "Keep me signed in" was ticked when the code was asked for. */
     private const REMEMBER = 'account.code_remember';
+
+    private const PORTAL = 'account.code_portal';
 
     public function send(Request $request, LoginCodes $codes): RedirectResponse
     {
@@ -47,33 +49,38 @@ final class LoginCodeController
             return back()->withInput($request->only('email', 'remember'))->withErrors(['captcha' => __('account::auth.captcha')]);
         }
 
+        $portal = AuthPortal::current($request);
+        $open = AuthPortal::allows('registrationByCode', $portal);
+
         // A code for every address that may come in: an account's (staff aside, while the site shares
         // the admin's guard), and while visitors can register, any other, whose account the right code makes.
         $user = Users::findByEmail($email);
-        if ($user !== null ? ! SiteGuard::refusesStaff($user) : app(AccountSettings::class)->registration) {
-            $codes->send($email, $request, app()->getLocale());
+        if ($user !== null ? ! SiteGuard::refusesStaff($user) : $open) {
+            $codes->send($email, $request, app()->getLocale(), ['portal' => $portal]);
         } else {
             $codes->forget($request);
         }
         $request->session()->put(self::SESSION, $email);
+        $request->session()->put(self::PORTAL, $portal);
         $request->session()->put(self::REMEMBER, $request->boolean('remember'));
 
         // The same answer for every email.
-        return redirect()->to(AccountRoutes::url('sunrice.account.code'))->with('account.status', __(app(AccountSettings::class)->registration ? 'account::auth.code.sent_open' : 'account::auth.code.sent', ['email' => $email]));
+        return redirect()->to(AccountRoutes::url('sunrice.account.code'))->with('account.status', __($open ? 'account::auth.code.sent_open' : 'account::auth.code.sent', ['email' => $email]));
     }
 
     public function show(Request $request, LoginCodes $codes): View|RedirectResponse
     {
         abort_unless($codes->available(), 404);
         $email = $request->session()->get(self::SESSION);
-        if (! is_string($email)) {
+        $portal = AuthPortal::current($request);
+        if (! is_string($email) || $request->session()->get(self::PORTAL) !== $portal) {
             return redirect()->to(AccountRoutes::url('sunrice.account.login'));
         }
 
         return view(Layout::view('auth.code'), [
             'email' => $email,
             // While visitors can register, every address gets a code: say so plainly.
-            'open' => app(AccountSettings::class)->registration,
+            'open' => AuthPortal::allows('registrationByCode', $portal),
             'remember' => (bool) $request->session()->get(self::REMEMBER, false),
             'seoTitle' => __('account::auth.code.title'),
         ]);
@@ -92,7 +99,9 @@ final class LoginCodeController
         // address that got no code can't be told apart from a mistyped one.
         $incorrect = ValidationException::withMessages(['code' => __('account::auth.code.incorrect')]);
         $pending = $codes->pending($request);
-        if ($pending === null || $pending['email'] !== $email || $codes->consume($request->string('code')->toString(), $request) !== null) {
+        $portal = AuthPortal::current($request);
+        if ($pending === null || $pending['email'] !== $email || ($pending['data']['portal'] ?? null) !== $portal
+            || $codes->consume($request->string('code')->toString(), $request) !== null) {
             throw $incorrect;
         }
         $user = Users::findByEmail($pending['email']);
@@ -101,7 +110,7 @@ final class LoginCodeController
         }
         if ($user === null) {
             // A new address, proven: its account is made here, with nothing more to fill in.
-            if (! app(AccountSettings::class)->registration) {
+            if (! AuthPortal::allows('registrationByCode', $portal)) {
                 throw $incorrect;
             }
             $user = $create->handle($pending['email'], null, app()->getLocale());
@@ -114,7 +123,7 @@ final class LoginCodeController
 
         $remember = $request->boolean('remember');
         SiteGuard::get()->login($user, $remember);
-        $request->session()->forget([self::SESSION, self::REMEMBER]);
+        $request->session()->forget([self::SESSION, self::REMEMBER, self::PORTAL]);
         $request->session()->regenerate();
         event(new SignedIn($user, $method, $remember));
 

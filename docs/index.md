@@ -327,17 +327,90 @@ What protects them:
 New accounts get the default roles (`defaultRoles`) and a profile with their phone,
 language and marketing consent.
 
+### Portal signup policy
+
+An integration can opt into a named sign-in and signup portal. Configure its creation rules
+in the application's `config/sunrice-account.php`:
+
+```php
+'portals' => [
+    'store' => [
+        'registrationForm' => true,
+        'registrationByCode' => false,
+        'registrationByGoogle' => false,
+    ],
+],
+```
+
+This example gives the store one explicit signup form. Emailed codes and Google can still sign
+in existing customers whenever those sign-in methods are enabled. Google also needs its usual
+credentials and fixed callback URL.
+
+| Portal key | What it permits when the site's `registration` setting is on |
+| --- | --- |
+| `registrationForm` | Create an account from the registration form. |
+| `registrationByCode` | Send an unknown address a sign-in code and create its account when it proves the code. |
+| `registrationByGoogle` | Create an account for a verified Google identity without a matching account. |
+
+Each omitted rule inherits the site's `registration` setting. Turning that setting off closes all
+three creation methods in every portal. The saved `loginCode`, `googleLogin`, and `verifyEmail`
+settings still apply. Portals use the same accounts, roles, profiles, and session guard. The default
+entry points, such as `/account/login`, retain their existing behavior.
+
+Choose a configured portal ID in server-side integration code. IDs start with a lowercase letter
+and may contain lowercase letters, digits and hyphens. Use the optional `portal:` argument on
+`Account::signInUrl(?string $returnTo = null, ?string $portal = null)`,
+`Account::registerUrl(?string $returnTo = null, ?string $portal = null)` or
+`Account::redirectToSignIn(?string $returnTo = null, ?string $portal = null)`:
+
+```php
+use Sunrice\Account\Facades\Account;
+
+Account::signInUrl('/checkout', portal: 'store');
+Account::registerUrl('/checkout', portal: 'store');
+return Account::redirectToSignIn('/checkout', portal: 'store');
+```
+
+These generate localized URLs such as `/en/account/portal/store/login`, using the configured
+account prefix and auth paths. `AccountRoutes::url()` also takes a final optional `?string $portal`
+argument for the login, registration, code, Google redirect, password recovery and verification
+notice routes. Within a portal request, these auth URL helpers inherit that portal. An explicit
+unknown portal, or an explicit portal for a route without a portal variant, raises
+`InvalidArgumentException`. Rebuild config and route caches when adding or removing a portal ID.
+
+For protected storefront routes, use `sunrice.account.auth:store` in the route's middleware
+list to send guests to the store portal and remember the requested URL. Keep
+`sunrice.account.verified` after it wherever a verified email is required.
+
+The portal is selected by the Accounts route. Codes stay with the issuing portal, and the Google
+callback gets the initiating portal from the OAuth session state. Accounts checks the creation
+rules again when the visitor completes either flow. Each portal remembers its own intended return,
+using the existing same-site return rules.
+The verification email also signs its optional portal ID with the link so a valid link can lead
+back to that portal. For custom verification email templates, the optional fourth argument to
+`Verification::url()` is `?string $portal = null`.
+
+For a new storefront, opt in through both the application config and the storefront's auth links
+and checkout redirects. This requires no settings writes. Existing sites keep their behavior until
+their integration explicitly uses portal URLs. Apps with a published login view should use the
+new `$codeRegistration` view variable for the emailed-code signup hint and keep `$registration`
+for the signup form link.
+
+This contract first ships in the release that includes the portal policy. It is absent in
+Accounts 0.2.1. Integrations should require the first tagged release that contains it before using
+the `portal:` argument. No new migration or Admin/CMS dependency is required.
+
 ### Sign in with a code or with Google
 
 **Emailed code** (`loginCode`, on by default): the sign-in page leads with "Continue with an
 emailed code". One email field is all a visitor fills in:
 
 - an address with an account gets a code, and typing it back signs the account in;
-- a new address gets a code too, while visitors can register, and typing it back **creates the
+- a new address gets a code too, while the portal allows emailed-code registration, and typing it back **creates the
   account** and signs it in: verified, with the default roles, named after the part of the address
   before the @, and without a password until its owner sets one on the profile page
   (`Auth\Actions\CreateProvenAccount`, which fires `Registering` and `Registered` like the form);
-- with registration off, only accounts get a code. Every address gets the same answer either way.
+- with emailed-code registration off, only accounts get a code. Every address gets the same answer either way.
 
 The registration form's own fields (phone, terms, your plugin's fields) aren't asked on this
 path, nor by Google: ask for what you need where you need it.
@@ -354,7 +427,7 @@ in on the account guard only. Nothing is needed from your user model or database
 
 - An account linked to the Google user signs in (even if its email changed since).
 - Else, a Google-verified email links the account that has it.
-- Else, while registration is open, a new account is created: verified, with the default roles,
+- Else, while the portal allows Google registration, a new account is created: verified, with the default roles,
   welcomed, and staff are told.
 
 Links are kept in `account_social_accounts`. Staff while the site shares the admin's guard, and

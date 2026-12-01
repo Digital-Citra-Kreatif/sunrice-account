@@ -16,7 +16,7 @@ use Sunrice\Account\Emails\Emails;
 final class VerifyEmailNotification extends AccountEmail
 {
     /** @param  string|null  $return  where the link leads on to once it has signed the account in (an address of this site) */
-    public function __construct(string $lang, public readonly ?string $return = null)
+    public function __construct(string $lang, public readonly ?string $return = null, public readonly ?string $portal = null)
     {
         parent::__construct($lang);
     }
@@ -34,7 +34,7 @@ final class VerifyEmailNotification extends AccountEmail
 
         return $mail
             ->line($this->text('intro'))
-            ->action($this->text('action'), Verification::url($notifiable, $this->lang, $this->return))
+            ->action($this->text('action'), Verification::url($notifiable, $this->lang, $this->return, $this->portal ?? null))
             ->line($this->text('ignore'));
     }
 }

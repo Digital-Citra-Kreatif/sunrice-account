@@ -51,6 +51,10 @@ return [
         'verify' => 'verify',
     ],
 
+    // Optional portal IDs mapped to creation rules. Omitted rules inherit
+    // the site's registration setting. See the Accounts developer docs.
+    'portals' => [],
+
     'layout' => 'cms.layout',
 
     /*
