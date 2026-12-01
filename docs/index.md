@@ -378,6 +378,10 @@ notice routes. Within a portal request, these auth URL helpers inherit that port
 unknown portal, or an explicit portal for a route without a portal variant, raises
 `InvalidArgumentException`. Rebuild config and route caches when adding or removing a portal ID.
 
+For protected storefront routes, use `sunrice.account.auth:store` in the route's middleware
+list to send guests to the store portal and remember the requested URL. Keep
+`sunrice.account.verified` after it wherever a verified email is required.
+
 The portal is selected by the Accounts route. Codes stay with the issuing portal, and the Google
 callback gets the initiating portal from the OAuth session state. Accounts checks the creation
 rules again when the visitor completes either flow. Each portal remembers its own intended return,

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Sunrice\Account\Facades\Account;
 use Sunrice\Account\Notifications\LoginCodeNotification;
 use Sunrice\Account\Notifications\ResetPasswordNotification;
 use Sunrice\Account\Notifications\VerifyEmailNotification;
+use Sunrice\Account\Routing\AccountRoutes;
 use Workbench\App\Models\User;
 
 beforeEach(function () {
@@ -42,7 +44,11 @@ it('keeps email-code sign-in for passwordless customers and uses the same respon
     accountSettings(['registration' => $registration]);
     $user = siteUser(['email_verified_at' => null]);
     Account::profile($user)->forceFill(['password_set' => false])->save();
-    $this->get('/account/portal/store/login?return=/checkout')->assertOk();
+    AccountRoutes::localized(function (): void {
+        Route::middleware(['sunrice.account.auth:store', 'sunrice.account.verified'])->get('/checkout', fn () => 'Checkout');
+    });
+    $this->get('/checkout')->assertRedirect('/account/portal/store/login');
+    $this->get('/account/portal/store/login')->assertOk();
     $this->withSession(['commerce.cart' => ['item' => 2]])->post('/account/portal/store/login', ['email' => 'unknown@example.com'])
         ->assertRedirect('/account/portal/store/login/code')->assertSessionHas('account.status');
     $this->get('/account/portal/store/login/code')->assertSee('unknown@example.com')->assertDontSee('akun Anda langsung dibuat');
@@ -57,6 +63,7 @@ it('keeps email-code sign-in for passwordless customers and uses the same respon
 
     $this->assertAuthenticatedAs($user, 'account');
     $this->assertGuest('web');
+    $this->get('/checkout')->assertOk()->assertSee('Checkout');
     expect($user->fresh()->email_verified_at)->not->toBeNull()->and(User::query()->count())->toBe(1);
 })->with([true, false]);
 
