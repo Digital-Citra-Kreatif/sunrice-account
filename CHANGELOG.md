@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.2 (2026-12-01)
+
 - Integrations can opt into named Accounts portals with independent account creation rules for
   the registration form, emailed codes and Google. Existing sign-in methods and saved settings
   still apply. The auth URL helpers accept `portal:`, and codes and Google callbacks retain the
