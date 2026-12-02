@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.3 (2026-12-02)
+
+**Upgrading from 0.2.2**: `composer update sunrice/account`, then `php artisan view:clear`. No
+migrations. If you published `auth/login` or `auth/register`, delete your copies and start again
+from `auth/login`, `auth/login-form` and `auth/register-form`; if you published the translations,
+add the new keys below.
+
 - **Sign in and create an account in two tabs.** While the portal has the registration form, the
   sign-in page has a **Sign in** and a **Register** tab. `/login` opens the first and `/register`
   the second. The tabs are links to those addresses, so they work without JavaScript. With it they
