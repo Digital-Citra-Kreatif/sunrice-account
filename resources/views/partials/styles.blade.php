@@ -36,8 +36,8 @@
     .account-auth__or::before, .account-auth__or::after { content: ""; flex: 1; border-top: 1px solid var(--account-line); }
     .account-auth .account-button--google { display: flex; }
     .account-tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--account-line); margin: 0 0 1.5rem; }
-    .account-auth .account-tabs__tab { padding: .5rem 0; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--account-muted); font-weight: 600; text-decoration: none; }
-    .account-auth .account-tabs__tab[aria-selected="true"] { color: inherit; border-bottom-color: currentColor; }
+    .account-auth a.account-tabs__tab { padding: .5rem 0; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--account-muted); font-weight: 600; text-decoration: none; }
+    .account-auth a.account-tabs__tab[aria-selected="true"] { color: inherit; border-bottom-color: currentColor; }
     .account-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .account-auth__alt { margin: 1.25rem 0 0; font-size: .9rem; color: var(--account-muted); }
     .account-message { padding: .75rem 1rem; border-radius: 8px; border: 1px solid var(--account-line); margin: 0 0 1rem; font-size: .9rem; }
