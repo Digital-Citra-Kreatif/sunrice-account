@@ -402,8 +402,10 @@ the `portal:` argument. No new migration or Admin/CMS dependency is required.
 
 ### Sign in with a code or with Google
 
-**Emailed code** (`loginCode`, on by default): the sign-in page leads with "Continue with an
-emailed code". One email field is all a visitor fills in:
+**Emailed code** (`loginCode`, on by default): the sign-in tab has **Email me a sign-in code**
+under **Sign in**: it sends a code to the email typed, no password needed, and so does Enter with
+no password. While the portal has the registration form, the page has a second tab to create an
+account with it (`/register` opens that tab). One email field is all a visitor fills in:
 
 - an address with an account gets a code, and typing it back signs the account in;
 - a new address gets a code too, while the portal allows emailed-code registration, and typing it back **creates the

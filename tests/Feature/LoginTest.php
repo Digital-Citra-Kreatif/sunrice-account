@@ -17,7 +17,7 @@ use Sunrice\Admin\Security\AccountGuard;
 
 it('shows the sign-in page in the language of the address', function () {
     $this->get('/account/login')->assertOk()->assertSee('Masuk')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-    $this->get('/en/account/login')->assertOk()->assertSee('Sign in')->assertSee('Create one');
+    $this->get('/en/account/login')->assertOk()->assertSee('Sign in or create an account')->assertSee('Register');
 });
 
 it('signs an account in on the site only, and goes to My Account', function () {

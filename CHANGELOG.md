@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **Sign in and create an account in two tabs.** While the portal has the registration form, the
+  sign-in page has a **Sign in** and a **Register** tab. `/login` opens the first and `/register`
+  the second. The tabs are links to those addresses, so they work without JavaScript. With it they
+  switch in place and update the address. Each form's errors show in its own tab only. Without the
+  registration form there are no tabs.
+- **Sign-in tab**: Google first (when it's on), then "or", the email, the password, "Keep me signed
+  in", **Sign in**, then **Email me a sign-in code** as the second button (the same email, no
+  password), and the forgot-password and verification links. Enter still signs in with the password
+  typed, and sends a code with none. The "New here?" hint and the "No account yet? Create one" link
+  are gone.
+- **Register tab**: "Sign up with Google" while Google creates accounts in the portal, then the
+  form as before.
+- Views: `auth/login` is the page; the forms are `auth/login-form` and `auth/register-form`.
+  `auth/register` is removed. `LoginController` and `RegisterController` both render
+  `Http\Controllers\Auth\AuthPage`. If you published `auth/login` or `auth/register`, start again
+  from the new views.
+- Translations: `login.tab`, `login.title_open`, `register.tab` and `register.with_google` are
+  new. `login.with_code` now reads "Email me a sign-in code". `login.code_hint`,
+  `login.no_account`, `login.register`, `register.have_account` and `register.login` are removed.
+
 ## 0.2.2 (2026-12-01)
 
 - Integrations can opt into named Accounts portals with independent account creation rules for
