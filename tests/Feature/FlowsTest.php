@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Sunrice\Account\Facades\Account;
 use Sunrice\Account\Notifications\LoginCodeNotification;
 use Sunrice\Account\Notifications\VerifyEmailNotification;
@@ -43,40 +44,44 @@ it('sends a new code after a minute, and says why when it\'s too soon', function
     Notification::assertSentToTimes($user, LoginCodeNotification::class, 2);
 });
 
-it('asks for the email once on the sign-in page, with the code as a second button', function () {
+it('asks for the email once in the sign-in tab, with the code as a second button under the password', function () {
     accountSettings(['loginCode' => true]);
 
     $html = (string) $this->get('/account/login')->getContent();
-    expect(substr_count($html, 'name="email"'))->toBe(1)
-        ->and($html)->toContain('formaction="http://localhost/account/login/code"');
+    $login = Str::between($html, 'id="account-panel-login"', 'id="account-panel-register"');
+    expect(substr_count($login, 'name="email"'))->toBe(1)
+        ->and($login)->toContain('formaction="http://localhost/account/login/code"')
+        ->and(strpos($login, 'name="password"'))->toBeLessThan(strpos($login, 'account/login/code'))
+        ->and(strpos($login, 'account-button--primary'))->toBeLessThan(strpos($login, 'account/login/code'));
 });
 
-it('leads with the code and folds the password away under it', function () {
-    $html = (string) $this->get('/en/account/login')->assertOk()->getContent();
+it('puts signing in and creating an account in two tabs, opening the one of the address', function () {
+    $login = (string) $this->get('/en/account/login?return=/blog/first-post')->assertOk()->getContent();
+    expect($login)->toContain('role="tablist"')
+        ->and($login)->toMatch('/id="account-tab-login"[^>]*aria-selected="true"/')
+        ->and($login)->toMatch('/id="account-tab-register"[^>]*aria-selected="false"/')
+        ->and($login)->toContain('href="http://localhost/en/account/register?return=%2Fblog%2Ffirst-post"')
+        ->and($login)->toMatch('/id="account-panel-register"[^>]*hidden/')
+        ->and($login)->toContain('action="http://localhost/en/account/register"');
 
-    expect($html)->toContain('Sign in or create an account')
-        ->and($html)->toMatch('/<details class="account-auth__password"\s*>/')
-        ->and($html)->toContain('<summary>Use a password instead</summary>')
-        ->and($html)->not->toContain('/en/account/register')
-        // "Keep me signed in" counts for the code too: above its button; the password's links are folded with it.
-        ->and(strpos($html, 'name="remember"'))->toBeLessThan(strpos($html, 'account/login/code'))
-        ->and(strpos($html, 'account-auth__password'))->toBeLessThan(strpos($html, 'name="password"'))
-        ->and(strpos($html, 'account-auth__password'))->toBeLessThan(strpos($html, '/en/account/forgot-password'));
+    $register = (string) $this->get('/en/account/register')->assertOk()->getContent();
+    expect($register)->toMatch('/id="account-tab-register"[^>]*aria-selected="true"/')
+        ->and($register)->toMatch('/id="account-panel-login"[^>]*hidden/');
 });
 
-it('opens the password again after a wrong one', function () {
-    siteUser();
+it('shows a form\'s errors in its own tab only', function () {
+    $this->from('/account/register')->post('/account/register', ['email' => 'not-an-email'])->assertSessionHasErrors('email');
 
-    $this->from('/en/account/login')->post('/en/account/login', ['email' => 'ana@example.com', 'password' => 'wrong-pass'])->assertSessionHasErrors('email');
-    expect((string) $this->get('/en/account/login')->getContent())->toMatch('/<details class="account-auth__password"\s+open\s*>/');
+    $html = (string) $this->get('/account/register')->getContent();
+    expect(substr_count($html, 'id="account-error-email"'))->toBe(1)
+        ->and(Str::between($html, 'id="account-panel-register"', '</form>'))->toContain('id="account-error-email"');
 });
 
-it('shows the password form, and the signup link, when codes are off', function () {
-    accountSettings(['loginCode' => false]);
+it('has no tabs while the registration form is closed', function () {
+    accountSettings(['registration' => false]);
 
-    $this->get('/en/account/login')->assertOk()
-        ->assertDontSee('account-auth__password"', false)->assertDontSee('Sign in or create an account')
-        ->assertSee('account-button account-button--primary', false)->assertSee('/en/account/register');
+    $this->get('/en/account/login')->assertOk()->assertDontSee('role="tablist"', false)
+        ->assertDontSee('account-panel-register', false)->assertSee('<h1 class="account-auth__title">Sign in</h1>', false);
 });
 
 it('keeps an unticked checkbox unticked after an error', function () {

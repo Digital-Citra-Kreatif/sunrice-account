@@ -42,7 +42,7 @@ it('is off unless the settings turn it on', function () {
 
 it('signs in with the emailed code, which verifies the email', function () {
     $user = siteUser(['email_verified_at' => null]);
-    $this->get('/en/account/login')->assertSee('Continue with an emailed code');
+    $this->get('/en/account/login')->assertSee('Email me a sign-in code');
 
     $code = requestCode();
     expect($code)->toMatch('/^\d{6}$/');

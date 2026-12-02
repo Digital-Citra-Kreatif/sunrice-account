@@ -17,16 +17,16 @@ beforeEach(function () {
 });
 
 it('builds localized portal links and keeps portal policy independent of saved settings', function () {
-    $this->get('/en/account/login')->assertOk()->assertSee('Sign in or create an account')->assertDontSee('/en/account/register');
+    $this->get('/en/account/login')->assertOk()->assertSee('role="tablist"', false)->assertSee('/en/account/register');
     expect(Account::signInUrl('/checkout?step=2', portal: 'store'))->toEndWith('/en/account/portal/store/login?return=%2Fcheckout%3Fstep%3D2')
         ->and(Account::registerUrl('/checkout', portal: 'store'))->toEndWith('/en/account/portal/store/register?return=%2Fcheckout')
         ->and(Account::redirectToSignIn('/checkout', portal: 'store')->getTargetUrl())->toEndWith('/en/account/portal/store/login');
     expect(fn () => Account::signInUrl(portal: 'other'))->toThrow(InvalidArgumentException::class);
 
     $this->get('/en/account/portal/store/login')->assertOk()
-        ->assertSee('/en/account/portal/store/register')->assertSee('/en/account/portal/store/login/code')->assertDontSee('Sign in or create an account');
+        ->assertSee('/en/account/portal/store/register')->assertSee('/en/account/portal/store/login/code')->assertSee('role="tablist"', false);
     $this->get('/account/portal/members/login')->assertOk()
-        ->assertDontSee('/account/portal/members/register')->assertSee('Masuk atau buat akun');
+        ->assertDontSee('/account/portal/members/register')->assertDontSee('role="tablist"', false)->assertSee('Masuk atau buat akun');
     $this->get('/account/portal/members/register')->assertRedirect('/account/portal/members/login')->assertSessionHas('account.status');
     $this->post('/account/portal/members/register')->assertNotFound();
     $this->get('/account/portal/other/login')->assertNotFound();

@@ -22,7 +22,7 @@
     .account-field input, .account-field select, .account-field textarea { font: inherit; font-weight: 400; color: inherit; background: var(--account-card); border: 1px solid var(--account-field-line); border-radius: 8px; padding: .6rem .75rem; width: 100%; }
     .account-field input:focus, .account-field select:focus, .account-field textarea:focus { outline: 2px solid var(--account-accent); outline-offset: 1px; }
     .account-field [aria-invalid="true"] { border-color: var(--account-danger); }
-    .account-main a:focus-visible, .account-main button:focus-visible, .account-main summary:focus-visible, .account-check input:focus-visible { outline: 2px solid var(--account-accent); outline-offset: 2px; }
+    .account-main a:focus-visible, .account-main button:focus-visible, .account-check input:focus-visible { outline: 2px solid var(--account-accent); outline-offset: 2px; }
     .account-field__help { color: var(--account-muted); font-weight: 400; font-size: .85rem; }
     .account-field__error { color: var(--account-danger); font-weight: 400; font-size: .85rem; }
     .account-check { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
@@ -32,10 +32,13 @@
     .account-link { font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .account-auth__link { font-size: .9rem; color: var(--account-muted); }
     .account-auth__hint { color: var(--account-muted); font-size: .9rem; margin: 0 0 .75rem; }
-    .account-auth__or { text-align: center; color: var(--account-muted); font-size: .85rem; margin: 1.25rem 0; }
-    .account-auth__password-fields { display: flex; flex-direction: column; gap: 1rem; }
-    .account-auth__password > summary { width: fit-content; font-size: .9rem; color: var(--account-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-    .account-auth__password[open] > summary { margin: 0 0 1rem; }
+    .account-auth__or { display: flex; align-items: center; gap: .75rem; color: var(--account-muted); font-size: .85rem; margin: 1.25rem 0; }
+    .account-auth__or::before, .account-auth__or::after { content: ""; flex: 1; border-top: 1px solid var(--account-line); }
+    .account-auth .account-button--google { display: flex; }
+    .account-tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--account-line); margin: 0 0 1.5rem; }
+    .account-auth .account-tabs__tab { padding: .5rem 0; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--account-muted); font-weight: 600; text-decoration: none; }
+    .account-auth .account-tabs__tab[aria-selected="true"] { color: inherit; border-bottom-color: currentColor; }
+    .account-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .account-auth__alt { margin: 1.25rem 0 0; font-size: .9rem; color: var(--account-muted); }
     .account-message { padding: .75rem 1rem; border-radius: 8px; border: 1px solid var(--account-line); margin: 0 0 1rem; font-size: .9rem; }
     .account-message--success { border-color: var(--account-success); color: var(--account-success); }

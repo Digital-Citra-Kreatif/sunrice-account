@@ -12,30 +12,21 @@ use Sunrice\Account\Auth\Actions\SendVerificationLink;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Events\SignedIn;
-use Sunrice\Account\MyAccount\Fields;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
-use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\Captcha;
 
-/** The registration form (while Settings → Accounts lets visitors register). */
+/** Creating an account with the form (the sign-in page's second tab), while the portal allows it. */
 final class RegisterController
 {
-    public function show(Request $request, AccountSettings $settings): View|RedirectResponse
+    public function show(Request $request): View|RedirectResponse
     {
         if (! AuthPortal::allows('registrationForm', AuthPortal::current($request))) {
             return redirect()->to(AccountRoutes::url('sunrice.account.login'))->with('account.status', __('account::auth.register.closed'));
         }
 
-        return view(Layout::view('auth.register'), [
-            'seoTitle' => __('account::auth.register.title'),
-            'captcha' => app(Captcha::class)->widget(app()->getLocale()),
-            'phone' => $settings->phone,
-            'marketing' => $settings->marketingConsent,
-            'termsUrl' => $settings->termsUrl,
-            'fields' => app(Fields::class)->registration(),
-        ]);
+        return AuthPage::view($request, 'register');
     }
 
     public function store(Request $request, AccountSettings $settings, RegisterAccount $register, SendVerificationLink $verification): RedirectResponse

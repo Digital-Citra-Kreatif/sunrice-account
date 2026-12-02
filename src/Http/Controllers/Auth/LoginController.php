@@ -10,15 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\Actions\AuthenticateAccount;
 use Sunrice\Account\Auth\Actions\SignOut;
-use Sunrice\Account\Auth\Google;
 use Sunrice\Account\Auth\LoginCodes;
-use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
-use Sunrice\Account\Routing\AuthPortal;
-use Sunrice\Account\Settings\AccountSettings;
-use Sunrice\Account\View\Layout;
-use Sunrice\Admin\Panel;
 use Sunrice\Admin\Security\Captcha;
 
 /** Signing in with a password, and signing out. */
@@ -26,19 +20,7 @@ final class LoginController
 {
     public function show(Request $request): View
     {
-        $portal = AuthPortal::current($request);
-
-        return view(Layout::view('auth.login'), [
-            'seoTitle' => __('account::auth.login.title'),
-            'captcha' => app(Captcha::class)->widget(app()->getLocale()),
-            'registration' => AuthPortal::allows('registrationForm', $portal),
-            'codeRegistration' => AuthPortal::allows('registrationByCode', $portal),
-            'codes' => app(LoginCodes::class)->available(),
-            'google' => Google::available(),
-            'verifyEmail' => app(AccountSettings::class)->verifyEmail,
-            // For staff told to use the admin's sign-in, while the site shares its guard.
-            'adminLogin' => SiteGuard::sharesPanelGuard() ? url(app(Panel::class)->getPath().'/login') : null,
-        ]);
+        return AuthPage::view($request, 'login');
     }
 
     public function store(Request $request, AuthenticateAccount $authenticate): RedirectResponse
