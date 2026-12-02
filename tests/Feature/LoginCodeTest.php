@@ -59,7 +59,7 @@ it('signs in with the emailed code, which verifies the email', function () {
 
 it('makes the account of a new address the code proves, and takes it where it was going', function () {
     Role::findOrCreate('member', 'web');
-    $this->get('/account/login?return=/blog/first-post')->assertOk()->assertSee('akun Anda langsung dibuat');
+    $this->get('/account/login?return=/blog/first-post')->assertOk()->assertSee('Masuk atau buat akun');
 
     $this->post('/account/login/code', ['email' => 'New.Buyer@Example.com'])->assertRedirect('/account/login/code')->assertSessionHas('account.status');
     $code = '';

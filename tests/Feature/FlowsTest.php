@@ -51,6 +51,34 @@ it('asks for the email once on the sign-in page, with the code as a second butto
         ->and($html)->toContain('formaction="http://localhost/account/login/code"');
 });
 
+it('leads with the code and folds the password away under it', function () {
+    $html = (string) $this->get('/en/account/login')->assertOk()->getContent();
+
+    expect($html)->toContain('Sign in or create an account')
+        ->and($html)->toMatch('/<details class="account-auth__password"\s*>/')
+        ->and($html)->toContain('<summary>Use a password instead</summary>')
+        ->and($html)->not->toContain('/en/account/register')
+        // "Keep me signed in" counts for the code too: above its button; the password's links are folded with it.
+        ->and(strpos($html, 'name="remember"'))->toBeLessThan(strpos($html, 'account/login/code'))
+        ->and(strpos($html, 'account-auth__password'))->toBeLessThan(strpos($html, 'name="password"'))
+        ->and(strpos($html, 'account-auth__password'))->toBeLessThan(strpos($html, '/en/account/forgot-password'));
+});
+
+it('opens the password again after a wrong one', function () {
+    siteUser();
+
+    $this->from('/en/account/login')->post('/en/account/login', ['email' => 'ana@example.com', 'password' => 'wrong-pass'])->assertSessionHasErrors('email');
+    expect((string) $this->get('/en/account/login')->getContent())->toMatch('/<details class="account-auth__password"\s+open\s*>/');
+});
+
+it('shows the password form, and the signup link, when codes are off', function () {
+    accountSettings(['loginCode' => false]);
+
+    $this->get('/en/account/login')->assertOk()
+        ->assertDontSee('account-auth__password"', false)->assertDontSee('Sign in or create an account')
+        ->assertSee('account-button account-button--primary', false)->assertSee('/en/account/register');
+});
+
 it('keeps an unticked checkbox unticked after an error', function () {
     $user = siteUser();
     Account::profile($user)->forceFill(['accepts_marketing' => true])->save();

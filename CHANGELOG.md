@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **A clearer sign-in page while emailed codes are on.** The email field, "Keep me signed in" and
+  the captcha come first, then "Continue with an emailed code". The password, its button and the
+  forgot-password and verification links fold under "Use a password instead", which opens again
+  after a wrong password. The "or" between the two ways and the "New here?" hint are gone. When the
+  code also creates accounts, the page is titled "Sign in or create an account" and no longer links
+  to the registration form, which stays at its own URL. Portals that don't create accounts by code,
+  and sites with codes off, keep the "Create one" link. Translations: `login.title_open` and
+  `login.use_password` are new, `login.code_hint` is removed. If you published `auth/login`, compare
+  it with the package's.
+
 ## 0.2.2 (2026-12-01)
 
 - Integrations can opt into named Accounts portals with independent account creation rules for

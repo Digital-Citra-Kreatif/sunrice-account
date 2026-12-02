@@ -1,14 +1,20 @@
 {{--
-    Sign in: with a password; with an emailed code ($codes: the first button, sending the same email, and the way in for a new address while $codeRegistration)
-    and Google ($google) while they're on. $captcha (the widget, empty when off), $registration,
-    $verifyEmail, $adminLogin (the admin's sign-in, while the site shares its guard; else null).
+    Sign in: with an emailed code ($codes: the first button, and the way in for a new address while $codeRegistration),
+    with a password (folded under the code while codes are on) and Google ($google). $captcha (the widget, empty when off),
+    $registration, $verifyEmail, $adminLogin (the admin's sign-in, while the site shares its guard; else null).
 --}}
+@php
+    // The code makes a new address's account: the page is the way in for everyone, so no separate signup link.
+    $opensAccounts = $codes && ($codeRegistration ?? $registration);
+    // Back from a wrong password: show the password again.
+    $passwordOpen = $errors->has('password') || $errors->first('email') === __('account::auth.login.failed');
+@endphp
 @extends(\Sunrice\Account\View\Layout::site())
 @include(\Sunrice\Account\View\Layout::view('partials.push-styles'))
 
 @section('content')
     <section class="account-auth">
-        <h1 class="account-auth__title">{{ __('account::auth.login.title') }}</h1>
+        <h1 class="account-auth__title">{{ __($opensAccounts ? 'account::auth.login.title_open' : 'account::auth.login.title') }}</h1>
         @include(\Sunrice\Account\View\Layout::view('partials.messages'))
         {{-- No honeypot here: password managers fill and send sign-in forms at once, and sign-in is throttled. --}}
         <form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.login.attempt') }}" class="account-form">
@@ -24,29 +30,36 @@
                 @endif
             </label>
             @if ($codes)
-                {{-- The one-field way in, first: the same email, without a password. It makes a new address's account too. --}}
-                @if ($codeRegistration ?? $registration)
-                    <p class="account-auth__hint">{{ __('account::auth.login.code_hint') }}</p>
-                @endif
+                {{-- The one-field way in: the email, then a code. "Keep me signed in" and the captcha count for both ways. --}}
+                <label class="account-check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> {{ __('account::auth.login.remember') }}</label>
+                {{ $captcha }}
                 <button type="submit" class="account-button account-button--primary" formaction="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.code.send') }}" formnovalidate>{{ __('account::auth.login.with_code') }}</button>
-                <p class="account-auth__or">{{ __('account::auth.login.or') }}</p>
+                <details class="account-auth__password" @if ($passwordOpen) open @endif>
+                <summary>{{ __('account::auth.login.use_password') }}</summary>
             @endif
-            <label class="account-field"><span>{{ __('account::auth.fields.password') }}</span>
-                <input type="password" name="password" required autocomplete="current-password">
-            </label>
-            <label class="account-check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> {{ __('account::auth.login.remember') }}</label>
-            {{ $captcha }}
-            <button type="submit" class="account-button {{ $codes ? '' : 'account-button--primary' }}">{{ __('account::auth.login.submit') }}</button>
-            <a class="account-auth__link" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.password.request') }}">{{ __('account::auth.login.forgot') }}</a>
-            @if ($verifyEmail)
-                <a class="account-auth__link" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.verification.notice') }}">{{ __('account::auth.login.no_link') }}</a>
+            <div class="account-auth__password-fields">
+                <label class="account-field"><span>{{ __('account::auth.fields.password') }}</span>
+                    <input type="password" name="password" required autocomplete="current-password">
+                </label>
+                @unless ($codes)
+                    <label class="account-check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> {{ __('account::auth.login.remember') }}</label>
+                    {{ $captcha }}
+                @endunless
+                <button type="submit" class="account-button {{ $codes ? '' : 'account-button--primary' }}">{{ __('account::auth.login.submit') }}</button>
+                <a class="account-auth__link" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.password.request') }}">{{ __('account::auth.login.forgot') }}</a>
+                @if ($verifyEmail)
+                    <a class="account-auth__link" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.verification.notice') }}">{{ __('account::auth.login.no_link') }}</a>
+                @endif
+            </div>
+            @if ($codes)
+                </details>
             @endif
         </form>
         @if ($google)
             <p class="account-auth__or">{{ __('account::auth.login.or') }}</p>
             <a class="account-button account-button--google" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.google') }}">{{ __('account::auth.login.with_google') }}</a>
         @endif
-        @if ($registration)
+        @if ($registration && ! $opensAccounts)
             <p class="account-auth__alt">{{ __('account::auth.login.no_account') }}
                 <a href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register') }}">{{ __('account::auth.login.register') }}</a></p>
         @endif
