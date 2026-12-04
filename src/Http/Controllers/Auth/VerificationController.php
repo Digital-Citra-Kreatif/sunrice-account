@@ -19,6 +19,7 @@ use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
+use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\Captcha;
@@ -55,7 +56,7 @@ final class VerificationController
         if (is_string($own)) {
             $request->merge(['email' => $own]);
         }
-        $request->validate(['email' => ['required', 'string', 'email', 'max:190']]);
+        $request->validate(['email' => ['required', 'string', 'email', 'max:190']], FieldNames::messages());
         $email = $request->string('email')->toString();
         Throttle::check('verify', $request, $email, 3, 10);
         Throttle::hit('verify', $request, $email, 600);

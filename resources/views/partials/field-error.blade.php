@@ -1,8 +1,10 @@
 {{--
-    A field's validation message, tied to its input by id (partials.aria on the input). $name: the
-    field; $bag: the form's error bag (default: 'default'). Not an alert of its own: the page's
-    message summary announces that there are errors once.
+    A field's validation message, right under it and tied to its input by id (partials.aria on the
+    input). $name: the field; $bag: the form's error bag (default: 'default'). Not an alert of its
+    own: focus moves to the first invalid field (partials.focus-invalid), which reads it out.
+    Restyle with .account-field__error and the --account-danger and --account-error-icon tokens.
 --}}
-@error($name, $bag ?? 'default')
-    <span class="account-field__error" id="account-error-{{ str_replace(['[', ']', '.'], '-', $name) }}">{{ $message }}</span>
-@enderror
+@php($fieldMessage = \Sunrice\Account\View\FormErrors::field($errors, $name, $bag ?? 'default'))
+@if ($fieldMessage !== null)
+    <span class="account-field__error" id="{{ \Sunrice\Account\View\FormErrors::id($name) }}">{{ $fieldMessage }}</span>
+@endif

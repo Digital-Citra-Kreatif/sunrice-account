@@ -34,10 +34,10 @@ it('signs an account in on the site only, and goes to My Account', function () {
 it('answers the same for a wrong password and an unknown email', function () {
     siteUser();
 
-    $wrong = $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'nope'])->assertSessionHasErrors('email');
-    $unknown = $this->post('/account/login', ['email' => 'who@example.com', 'password' => 'nope'])->assertSessionHasErrors('email');
+    $wrong = $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'nope'])->assertSessionHasErrors('auth');
+    $unknown = $this->post('/account/login', ['email' => 'who@example.com', 'password' => 'nope'])->assertSessionHasErrors('auth');
 
-    expect(session('errors')->first('email'))->toBe('Data ini tidak cocok dengan akun mana pun.');
+    expect(session('errors')->first('auth'))->toBe('Data ini tidak cocok dengan akun mana pun.');
     $this->assertGuest('account');
 });
 
@@ -47,8 +47,8 @@ it('slows down repeated attempts', function () {
         $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'nope']);
     }
 
-    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('email');
-    expect(session('errors')->first('email'))->toContain('Terlalu banyak percobaan');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('auth');
+    expect(session('errors')->first('auth'))->toContain('Terlalu banyak percobaan');
     $this->assertGuest('account');
 });
 
@@ -56,9 +56,9 @@ it('asks an unverified account to verify its email, sending a new link once a mi
     Notification::fake();
     $user = siteUser(['email_verified_at' => null]);
 
-    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('email');
-    expect(session('errors')->first('email'))->toBe('Verifikasi alamat email Anda dulu: kami sudah mengirimkan tautannya.');
-    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('email');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('auth');
+    expect(session('errors')->first('auth'))->toBe('Verifikasi alamat email Anda dulu: kami sudah mengirimkan tautannya.');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('auth');
 
     $this->assertGuest('account');
     Notification::assertSentToTimes($user, VerifyEmailNotification::class, 1);
@@ -75,7 +75,7 @@ it('refuses a locked account', function () {
     $user = siteUser();
     app(AccountGuard::class)->lock($user, 'test');
 
-    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('email');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('auth');
     $this->assertGuest('account');
 });
 

@@ -17,6 +17,7 @@ use Sunrice\Account\Profiles\Actions\RequestDeletion;
 use Sunrice\Account\Profiles\Actions\UpdateProfile;
 use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\View\Layout;
 
 /** My Account → Profile: details, password, and asking for the account to be deleted. */
@@ -61,7 +62,7 @@ final class ProfileController
     public function requestDeletion(Request $request, AccountSettings $settings, RequestDeletion $request_): RedirectResponse
     {
         abort_unless($settings->deletionRequests, 404);
-        $request->validate(['confirm' => ['accepted']]);
+        $request->validate(['confirm' => ['accepted']], FieldNames::messages());
         $request_->handle($this->user());
 
         return back()->with('account.status', __('account::account.delete.requested'));

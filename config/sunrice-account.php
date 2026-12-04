@@ -64,6 +64,18 @@ return [
     'styles' => (bool) env('SUNRICE_ACCOUNT_STYLES', true),
 
     /*
+    | Form errors. Each field's message shows under it; a problem that isn't one field's (a wrong
+    | password, too many attempts, an unverified email, the captcha) shows once above the form.
+    | `summary_from`: from how many failing fields a short "check the fields" summary shows above the
+    | form as well (null: never). `focus_first_invalid`: after a submit with errors, a few lines of
+    | script move focus to the first invalid field (the forms work the same without it).
+    */
+    'errors' => [
+        'summary_from' => 3,
+        'focus_first_invalid' => true,
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Sign in with Google
     |--------------------------------------------------------------------------

@@ -146,7 +146,7 @@ it('sends at most one code a minute to an email', function () {
     siteUser();
     requestCode();
 
-    $this->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasErrors('email');
+    $this->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasErrors('auth');
     Notification::assertSentTimes(LoginCodeNotification::class, 1);
 });
 
@@ -167,7 +167,7 @@ it('takes back an unverified account from whoever made it, when a code proves it
     $this->assertAuthenticated('account');
     $this->post('/account/logout');
 
-    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'attacker-pass'])->assertSessionHasErrors('email');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'attacker-pass'])->assertSessionHasErrors('auth');
 });
 
 it('answers the same for an email without an account, however many tries', function () {
@@ -183,6 +183,6 @@ it('sends at most five codes an hour to an email, from any IP', function () {
     foreach (range(1, 5) as $i) {
         $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasNoErrors();
     }
-    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasErrors('email');
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasErrors('auth');
     Notification::assertSentToTimes(User::query()->sole(), LoginCodeNotification::class, 5);
 });

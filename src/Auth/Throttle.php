@@ -8,21 +8,23 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Sunrice\Account\View\FormErrors;
 
 /**
  * Rate limits for the sign-in forms, keyed by email + IP and by IP alone
- * (like the panel's own sign-in).
+ * (like the panel's own sign-in). Too many attempts is a problem with the
+ * form, not one field: it's reported under FormErrors::FORM (`auth`).
  *
  * @internal
  */
 final class Throttle
 {
     /** @throws ValidationException when there were too many attempts */
-    public static function check(string $name, Request $request, string $email, int $perEmail, int $perIp, string $field = 'email'): void
+    public static function check(string $name, Request $request, string $email, int $perEmail, int $perIp): void
     {
         foreach (self::keys($name, $request, $email) as $i => $key) {
             if (RateLimiter::tooManyAttempts($key, $i === 0 ? $perEmail : $perIp)) {
-                throw ValidationException::withMessages([$field => __('account::auth.throttled', ['seconds' => RateLimiter::availableIn($key)])]);
+                throw ValidationException::withMessages([FormErrors::FORM => __('account::auth.throttled', ['seconds' => RateLimiter::availableIn($key)])]);
             }
         }
     }
@@ -41,7 +43,7 @@ final class Throttle
      *
      * @throws ValidationException when there were too many
      */
-    public static function account(string $name, mixed $key, string $field, int $max = 5, int $decaySeconds = 600, bool $hit = false): void
+    public static function account(string $name, mixed $key, int $max = 5, int $decaySeconds = 600, bool $hit = false): void
     {
         $limiter = "account-{$name}:user:".(is_scalar($key) ? (string) $key : '');
         if ($hit) {
@@ -50,7 +52,7 @@ final class Throttle
             return;
         }
         if (RateLimiter::tooManyAttempts($limiter, $max)) {
-            throw ValidationException::withMessages([$field => __('account::auth.throttled', ['seconds' => RateLimiter::availableIn($limiter)])]);
+            throw ValidationException::withMessages([FormErrors::FORM => __('account::auth.throttled', ['seconds' => RateLimiter::availableIn($limiter)])]);
         }
     }
 

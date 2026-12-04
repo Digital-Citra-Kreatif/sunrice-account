@@ -17,6 +17,7 @@ use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
+use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\Captcha;
@@ -37,14 +38,14 @@ final class LoginCodeController
     public function send(Request $request, LoginCodes $codes): RedirectResponse
     {
         abort_unless($codes->available(), 404);
-        $request->validate(['email' => ['required', 'string', 'email', 'max:190']]);
+        $request->validate(['email' => ['required', 'string', 'email', 'max:190']], FieldNames::messages());
         $email = Users::normalizeEmail($request->string('email')->toString());
         // 1 a minute per email (and IP), 10 per 10 minutes per IP.
         Throttle::check('code', $request, $email, 1, 10);
         // And 5 an hour for one email from any IP: nobody can flood an inbox, or keep replacing its code.
-        Throttle::account('code-mail', $email, 'email', 5, 3600);
+        Throttle::account('code-mail', $email, 5, 3600);
         Throttle::hit('code', $request, $email, 60, 600);
-        Throttle::account('code-mail', $email, 'email', 5, 3600, hit: true);
+        Throttle::account('code-mail', $email, 5, 3600, hit: true);
         if (! app(Captcha::class)->passes($request)) {
             return back()->withInput($request->only('email', 'remember'))->withErrors(['captcha' => __('account::auth.captcha')]);
         }
@@ -89,10 +90,10 @@ final class LoginCodeController
     public function consume(Request $request, LoginCodes $codes, VerifyEmail $verify, CreateProvenAccount $create, AccountGuard $accounts): RedirectResponse
     {
         abort_unless($codes->available(), 404);
-        $request->validate(['code' => ['required', 'string', 'max:20']]);
+        $request->validate(['code' => ['required', 'string', 'max:20']], FieldNames::messages());
         $email = $request->session()->get(self::SESSION);
         // On top of the codes' own limits: 10 tries per 10 minutes per email + IP, 30 per IP.
-        Throttle::check('code-check', $request, is_string($email) ? $email : '', 10, 30, 'code');
+        Throttle::check('code-check', $request, is_string($email) ? $email : '', 10, 30);
         Throttle::hit('code-check', $request, is_string($email) ? $email : '', 600);
 
         // One answer for every failure (wrong, expired, used up, too many tries, no code sent): an

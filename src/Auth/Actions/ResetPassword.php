@@ -38,7 +38,7 @@ final class ResetPassword
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email', 'max:190'],
             'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordPolicy::rules()],
-        ], [], FieldNames::all(newPassword: true))->validate();
+        ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true))->validate();
 
         $status = Passwords::broker()->reset(
             ['email' => Users::normalizeEmail(Input::string($data, 'email')), 'token' => Input::string($data, 'token'), 'password' => Input::string($data, 'password')],

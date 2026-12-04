@@ -105,11 +105,11 @@ it('links an existing account by its verified email, then by the link', function
 
 it('creates no account for an unverified Google email, nor while registration is closed', function () {
     googleReturns(verified: false);
-    $this->get(startGoogleLogin())->assertRedirect('/account/login')->assertSessionHasErrors('email');
+    $this->get(startGoogleLogin())->assertRedirect('/account/login')->assertSessionHasErrors('auth');
 
     accountSettings(['googleLogin' => true, 'registration' => false]);
     googleReturns();
-    $this->get(startGoogleLogin())->assertRedirect('/account/login')->assertSessionHasErrors('email');
+    $this->get(startGoogleLogin())->assertRedirect('/account/login')->assertSessionHasErrors('auth');
 
     expect(User::query()->count())->toBe(0);
     $this->assertGuest('account');
@@ -121,16 +121,16 @@ it('refuses staff while the site shares the admin\'s guard', function () {
     siteUser(['email' => 'gita@example.com'])->assignRole(Role::findOrCreate('staff', 'web')->givePermissionTo(Panel::ACCESS));
     googleReturns();
 
-    $this->get(startGoogleLogin())->assertRedirect('/account/login')->assertSessionHasErrors('email');
+    $this->get(startGoogleLogin())->assertRedirect('/account/login')->assertSessionHasErrors('auth');
     $this->assertGuest('web');
 });
 
 it('requires the state from an Accounts redirect before signing in', function () {
     googleReturns();
-    $this->get('/account/login/google/callback')->assertRedirect('/account/login')->assertSessionHasErrors('email');
+    $this->get('/account/login/google/callback')->assertRedirect('/account/login')->assertSessionHasErrors('auth');
     startGoogleLogin('/en/account/portal/store/login/google');
     $this->get('/account/login/google/callback?state=stale')
-        ->assertRedirect('/en/account/portal/store/login')->assertSessionHasErrors(['email' => "Signing in with Google didn't work. Try again."]);
+        ->assertRedirect('/en/account/portal/store/login')->assertSessionHasErrors(['auth' => "Signing in with Google didn't work. Try again."]);
     $this->assertGuest('account');
     expect(User::query()->count())->toBe(0);
 });
@@ -143,7 +143,7 @@ it('takes back an unverified account from whoever made it, when Google proves it
     $this->get(startGoogleLogin())->assertRedirect('/account');
     $this->post('/account/logout');
 
-    $this->post('/account/login', ['email' => 'gita@example.com', 'password' => 'attacker-pass'])->assertSessionHasErrors('email');
+    $this->post('/account/login', ['email' => 'gita@example.com', 'password' => 'attacker-pass'])->assertSessionHasErrors('auth');
     $this->assertGuest('account');
     expect(Account::profile(User::query()->where('email', 'gita@example.com')->sole())->password_set)->toBeFalse();
 });
@@ -171,12 +171,12 @@ it('uses the initiating portal and current Google creation policy at the shared 
     googleReturns();
 
     $this->get(startGoogleLogin('/en/account/portal/store/login/google').'&portal=members')
-        ->assertRedirect('/en/account/portal/store/login')->assertSessionHasErrors('email');
+        ->assertRedirect('/en/account/portal/store/login')->assertSessionHasErrors('auth');
     expect(User::query()->count())->toBe(0);
 
     $callback = startGoogleLogin('/account/portal/members/login/google');
     config(['sunrice-account.portals.members.registrationByGoogle' => false]);
-    $this->get($callback)->assertRedirect('/account/portal/members/login')->assertSessionHasErrors('email');
+    $this->get($callback)->assertRedirect('/account/portal/members/login')->assertSessionHasErrors('auth');
     expect(User::query()->count())->toBe(0);
 
     config(['sunrice-account.portals.members.registrationByGoogle' => true]);
@@ -188,7 +188,7 @@ it('still checks Socialite session state and the merchant Google switch on retur
     googleReturns();
     $callback = startGoogleLogin('/account/portal/store/login/google');
     $this->withSession(['state' => 'other'])->get($callback)
-        ->assertRedirect('/account/portal/store/login')->assertSessionHasErrors('email');
+        ->assertRedirect('/account/portal/store/login')->assertSessionHasErrors('auth');
     $callback = startGoogleLogin('/account/portal/store/login/google');
     accountSettings(['googleLogin' => false]);
     $this->get($callback)->assertNotFound();

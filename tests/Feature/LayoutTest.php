@@ -61,6 +61,6 @@ it('pushes its styles to a theme\'s layout, unless the theme styles the pages it
 it('sets the account colours for any layout, so a theme\'s pages are styled too', function () {
     $css = view('account::partials.styles')->render();
 
-    expect($css)->toContain(':where(:root) { --account-fg:')->toContain('--account-accent:')
+    expect($css)->toContain(':where(:root) {')->toContain('--account-fg:')->toContain('--account-accent:')
         ->and($css)->not->toContain('.account-site { color-scheme: light dark; --account-fg');
 });

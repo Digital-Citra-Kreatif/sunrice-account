@@ -112,6 +112,6 @@ it('lets one address register a few accounts an hour', function () {
         auth('account')->logout();
     }
 
-    $this->post('/account/register', registration(['email' => 'budi6@example.com']))->assertSessionHasErrors('email');
+    $this->post('/account/register', registration(['email' => 'budi6@example.com']))->assertSessionHasErrors('auth');
     expect(User::query()->count())->toBe(5);
 });

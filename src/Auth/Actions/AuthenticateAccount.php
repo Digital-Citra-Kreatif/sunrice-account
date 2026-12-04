@@ -12,6 +12,7 @@ use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\View\FormErrors;
 use Sunrice\Admin\Security\AccountGuard;
 
 /**
@@ -39,7 +40,7 @@ final class AuthenticateAccount
             Hash::check($password, self::dummyHash());
         }
         if ($user === null || ! self::passwordMatches($user, $password) || $this->accounts->isLocked($user)) {
-            throw ValidationException::withMessages(['email' => __('account::auth.login.failed')]);
+            throw ValidationException::withMessages([FormErrors::FORM => __('account::auth.login.failed')]);
         }
         if (SiteGuard::refusesStaff($user)) {
             throw ValidationException::withMessages(['email' => __('account::auth.login.staff')]);
@@ -47,7 +48,7 @@ final class AuthenticateAccount
         if ($this->settings->verifyEmail && ! Verification::verified($user)) {
             $this->verification->handle($user, app()->getLocale());
 
-            throw ValidationException::withMessages(['email' => __('account::auth.verify.required')]);
+            throw ValidationException::withMessages([FormErrors::FORM => __('account::auth.verify.required')]);
         }
 
         SiteGuard::get()->login($user, $remember);

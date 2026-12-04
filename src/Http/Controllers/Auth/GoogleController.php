@@ -10,6 +10,7 @@ use Sunrice\Account\Auth\Actions\SignInWithGoogle;
 use Sunrice\Account\Auth\Google;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
+use Sunrice\Account\View\FormErrors;
 use Sunrice\Cms\Support\Locales;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
 use Throwable;
@@ -53,18 +54,18 @@ final class GoogleController
         $state = is_array($stored) ? ($stored['state'] ?? null) : (is_string($legacyLocale) ? $request->session()->get('state') : null);
         $provided = $request->query('state');
         if (! $knownPortal || ! is_string($state) || $state === '' || ! is_string($provided) || ! hash_equals($state, $provided)) {
-            return redirect()->to($login)->withErrors(['email' => __('account::auth.google.failed')]);
+            return redirect()->to($login)->withErrors([FormErrors::FORM => __('account::auth.google.failed')]);
         }
 
         try {
             $google = Google::driver()->user();
         } catch (Throwable) {
-            return redirect()->to($login)->withErrors(['email' => __('account::auth.google.failed')]);
+            return redirect()->to($login)->withErrors([FormErrors::FORM => __('account::auth.google.failed')]);
         }
 
         $result = $signIn->handle($google, $locale, AuthPortal::allows('registrationByGoogle', $portal));
         if (is_string($result)) {
-            return redirect()->to($login)->withErrors(['email' => __('account::auth.google.'.$result)]);
+            return redirect()->to($login)->withErrors([FormErrors::FORM => __('account::auth.google.'.$result)]);
         }
         if ($portal !== null) {
             $request->attributes->set(AuthPortal::PARAMETER, $portal);

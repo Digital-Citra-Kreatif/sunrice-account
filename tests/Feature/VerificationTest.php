@@ -92,7 +92,7 @@ it('slows down repeated requests for a link', function () {
         $this->post('/account/verify', ['email' => 'ana@example.com']);
     }
 
-    $this->post('/account/verify', ['email' => 'ana@example.com'])->assertSessionHasErrors('email');
+    $this->post('/account/verify', ['email' => 'ana@example.com'])->assertSessionHasErrors('auth');
 });
 
 it('keeps unverified accounts out of pages that need a verified email', function () {

@@ -63,5 +63,5 @@ it('slows down repeated reset requests', function () {
         $this->post('/account/forgot-password', ['email' => 'ana@example.com']);
     }
 
-    $this->post('/account/forgot-password', ['email' => 'ana@example.com'])->assertSessionHasErrors('email');
+    $this->post('/account/forgot-password', ['email' => 'ana@example.com'])->assertSessionHasErrors('auth');
 });

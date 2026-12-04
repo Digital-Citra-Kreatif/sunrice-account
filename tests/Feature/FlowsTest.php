@@ -36,8 +36,8 @@ it('sends a new code after a minute, and says why when it\'s too soon', function
 
     $this->post('/account/login/code', ['email' => 'ana@example.com', 'remember' => '1'])->assertRedirect('/account/login/code');
     $this->get('/account/login/code')->assertSee('ana@example.com')->assertSee('name="remember" value="1" checked', false);
-    $this->from('/account/login/code')->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasErrors('email');
-    $this->get('/account/login/code')->assertSee('account-field__error', false);
+    $this->from('/account/login/code')->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasErrors('auth');
+    $this->get('/account/login/code')->assertSee('account-message--error', false)->assertSee('Terlalu banyak percobaan')->assertDontSee('class="account-field__error"', false);
 
     $this->travel(61)->seconds();
     $this->post('/account/login/code', ['email' => 'ana@example.com'])->assertSessionHasNoErrors();
@@ -95,10 +95,20 @@ it('keeps an unticked checkbox unticked after an error', function () {
 });
 
 it('names the fields in messages', function () {
-    $this->post('/account/register', ['name' => '', 'email' => 'budi@example.com', 'password' => 'Correct-Horse-Battery-9', 'password_confirmation' => 'x']);
+    $this->post('/account/register', ['name' => str_repeat('x', 121), 'email' => 'budi@example.com', 'password' => 'Correct-Horse-Battery-9', 'password_confirmation' => 'Correct-Horse-Battery-9']);
 
-    expect(session('errors')->first('name'))->toContain('Nama')
-        ->and(session('errors')->first('password'))->toContain('Kata sandi');
+    expect(session('errors')->first('name'))->toContain('Nama');
+});
+
+it('words the common field messages kindly, in the page\'s language', function () {
+    $this->post('/account/register', ['name' => '', 'email' => 'not-an-email', 'password' => 'Correct-Horse-Battery-9', 'password_confirmation' => 'x']);
+
+    expect(session('errors')->first('name'))->toBe('Masukkan nama Anda.')
+        ->and(session('errors')->first('email'))->toBe('Masukkan alamat email seperti nama@contoh.com.')
+        ->and(session('errors')->first('password'))->toBe('Kedua kata sandi tidak sama.');
+
+    $this->post('/en/account/login', ['email' => '', 'password' => 'x']);
+    expect(session('errors')->first('email'))->toBe('Enter your email address.');
 });
 
 it('takes a new account where it was going', function () {

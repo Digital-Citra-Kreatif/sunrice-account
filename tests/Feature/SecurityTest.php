@@ -68,8 +68,8 @@ it('checks the current password before saying an address is taken, and stops aft
     foreach (range(1, 3) as $i) {
         $this->put('/account/profile', ['name' => 'Ana', 'email' => 'taken@example.com', 'current_password' => 'secret-pass']);
     }
-    $this->put('/account/profile', ['name' => 'Ana', 'email' => 'free@example.com', 'current_password' => 'secret-pass'])->assertSessionHasErrors('email');
-    expect(session('errors')->first('email'))->toContain('detik');
+    $this->put('/account/profile', ['name' => 'Ana', 'email' => 'free@example.com', 'current_password' => 'secret-pass'])->assertSessionHasErrors('auth');
+    expect(session('errors')->first('auth'))->toContain('detik');
 });
 
 it('marks a new address unverified even while emails aren\'t verified', function () {
@@ -85,7 +85,7 @@ it('stops password guesses for one email from many IPs', function () {
     foreach (range(1, 20) as $i) {
         $this->withServerVariables(['REMOTE_ADDR' => '10.1.'.intdiv($i, 4).'.'.$i])->post('/account/login', ['email' => 'ana@example.com', 'password' => 'wrong']);
     }
-    $this->withServerVariables(['REMOTE_ADDR' => '10.9.9.9'])->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('email');
+    $this->withServerVariables(['REMOTE_ADDR' => '10.9.9.9'])->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('auth');
     $this->assertGuest('account');
 });
 

@@ -36,10 +36,10 @@ final class ChangePassword
         $data = Validator::make($input, [
             'current_password' => [$profile->password_set ? 'required' : 'nullable', 'string', 'max:255'],
             'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordPolicy::rules($user)],
-        ], [], FieldNames::all(newPassword: true))->validate();
-        Throttle::account('password', $user->getKey(), 'current_password');
+        ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true))->validate();
+        Throttle::account('password', $user->getKey());
         if ($profile->password_set && ! Hash::check(Input::string($data, 'current_password'), $user->getAuthPassword())) {
-            Throttle::account('password', $user->getKey(), 'current_password', hit: true);
+            Throttle::account('password', $user->getKey(), hit: true);
 
             throw ValidationException::withMessages(['current_password' => __('account::account.password.current_wrong')]);
         }
