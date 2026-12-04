@@ -2,10 +2,28 @@
 
 ## Unreleased
 
-**Upgrading**: `composer update sunrice/account`, then `php artisan view:clear`. No migrations. If
-you published `partials/messages`, `partials/field-error`, `partials/aria` or `partials/styles`,
-start again from the package's; if you published the translations, add `validation.php`. Code that
-read `$errors->first('email')` after a failed sign-in reads `$errors->first('auth')`.
+## 0.3.0 (2026-12-04)
+
+**Upgrading from 0.2.3** (breaking, before 1.0): `composer update sunrice/account`, then
+`php artisan view:clear`. No migrations, and no new config to publish (the new `errors` keys reach a
+published `config/sunrice-account.php` on their own).
+
+- **Form-level errors moved from `email` to `auth`.** A wrong password, an unverified email, too
+  many attempts (sign-in, sign-in codes, the profile's email and password forms) and Google refusing
+  are now under `auth` (`Sunrice\Account\View\FormErrors::FORM`). Code or published views that
+  read `$errors->first('email')` (or `code`, or `current_password` for a throttled password change)
+  after one of these read `$errors->first('auth')`; tests asserting
+  `assertSessionHasErrors('email')` for them assert `'auth'`.
+- **Published partials**: if you published `partials/messages`, `partials/field-error`,
+  `partials/aria` or `partials/styles`, delete your copies and start again from the package's (the
+  error banner, the field messages and the new tokens live there); `auth/code` no longer shows the
+  "too soon" message under its resend button, so start a published copy of it again too.
+- **Published translations**: add `validation.php`
+  (`php artisan vendor:publish --tag=sunrice-account-translations`, then keep only what you change).
+- **Styles**: `--account-danger` is now `#b42318`. A theme that set its own should keep it at AA
+  (4.5:1) on `--account-card`, `--account-bg` and the new `--account-danger-bg`.
+
+**What's new**:
 
 - **Clear, accessible form errors by default.** A field's message is small, regular weight and in
   the danger colour with an icon, right under the field; the input gets a danger border with a soft

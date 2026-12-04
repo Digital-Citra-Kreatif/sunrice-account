@@ -31,6 +31,24 @@ The checks only look: nothing is changed or sent. In code, `Sunrice\Account\Heal
 gives them (`checks()`, `problems()`, `healthy()`), each a `Check` with a `key`, `label`, `status`
 (`ok`, `warning`, `error`) and `message`: for a status page of your own.
 
+### Publishing config, views and translations
+
+Nothing needs publishing: the migrations run from the package, and the defaults work. Publish only
+what you change:
+
+| Tag | Copies | Then |
+| --- | --- | --- |
+| `sunrice-account-config` | `config/sunrice-account.php` | Keys added in later versions still reach your copy, so it never needs publishing again |
+| `sunrice-account-views` | every view, to `resources/views/vendor/account/` | Delete the copies you don't change, so they keep getting the package's fixes. See [Views and layout](#views-and-layout) |
+| `sunrice-account-translations` | `lang/en` and `lang/id`, to `lang/vendor/account/` | Your copy's lines replace the package's one by one: keep only the lines you change. See [Form errors](#form-errors) |
+
+```bash
+php artisan vendor:publish --tag=sunrice-account-config
+```
+
+After an update, read the **Upgrading** note in the package's `CHANGELOG.md`: it says which
+published views and translations to start again from.
+
 ## The guard
 
 Accounts sign in on the `account` session guard (`sunrice-account.auth.guard`). Unless
