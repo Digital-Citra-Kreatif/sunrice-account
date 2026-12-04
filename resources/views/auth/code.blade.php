@@ -18,13 +18,12 @@
         </form>
         <form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.code.send') }}" class="account-auth__resend">
             @csrf
-            <input type="hidden" name="email" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'email']) value="{{ $email }}">
+            {{-- A new code asked for too soon shows above, with the page's messages. --}}
+            <input type="hidden" name="email" value="{{ $email }}">
             @if ($remember)
                 <input type="hidden" name="remember" value="1">
             @endif
             <button type="submit" class="account-link">{{ __('account::auth.code.resend') }}</button>
-            {{-- A new code asked for too soon. --}}
-            @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'email'])
         </form>
         <p class="account-auth__alt"><a href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.login') }}">{{ __('account::auth.reset.back') }}</a></p>
     </section>

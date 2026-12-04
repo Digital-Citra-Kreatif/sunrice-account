@@ -298,6 +298,74 @@ To change an account view, publish the views (`php artisan vendor:publish
 `resources/views/vendor/account/dashboard.blade.php` is used before the package's `account::dashboard`
 (Laravel's usual place for a package's views, so an app's own `resources/views/account/` is left alone).
 
+### Restyling the account pages
+
+The package's CSS reads `--account-*` custom properties. A theme sets its own on `:root` (or any
+element above the pages) and the rest follows; or it styles the `account-*` classes itself with
+`sunrice-account.styles` off.
+
+| Token | Default | |
+| --- | --- | --- |
+| `--account-fg`, `--account-muted`, `--account-bg`, `--account-card`, `--account-line`, `--account-field-line` | zinc greys | Text, surfaces, borders |
+| `--account-accent`, `--account-on-accent` | `#18181b`, `#fff` | Primary button, active menu item |
+| `--account-danger` | `#b42318` | Error text, invalid borders. Keep it at AA (4.5:1) on `--account-card`, `--account-bg` and `--account-danger-bg` |
+| `--account-danger-bg` | `#fef3f2` | The error banner's tint |
+| `--account-danger-ring` | 16% of `--account-danger` | The soft ring around an invalid field |
+| `--account-success`, `--account-success-bg` | `#15803d`, `#f0fdf4` | The status banner |
+| `--account-focus-ring`, `--account-focus-offset` | `2px solid var(--account-accent)`, `2px` | The one focus ring (`:focus-visible`) for fields, buttons, links and checkboxes. Focus doesn't change a field's border |
+| `--account-error-icon` | a circled "!" (SVG) | Masked in `currentColor` before `.account-field__error` and `.account-message--error`; `none` hides it |
+| `--account-card-padding` | `32px` (`24px` up to 720px wide) | The sign-in cards' padding |
+| `--account-title-size` | `1.5rem` | The cards' one heading size |
+| `--account-title-gap` | `8px` | Heading to intro |
+| `--account-intro-gap` | `24px` | Intro (or heading) to the form or messages; around "or" |
+| `--account-label-gap` | `8px` | Label to input |
+| `--account-error-gap` | `4px` | Input to its message |
+| `--account-field-gap` | `16px` | Between fields; a banner to the form |
+| `--account-button-gap` | `24px` | Before the primary button |
+| `--account-links-gap` | `16px` | Before the links under a card's form |
+
+The classes: `.account-auth` (a sign-in card), `.account-auth__title`, `.account-form`,
+`.account-field` (a label with its input, help and error), `.account-field__help`,
+`.account-field__error`, `.account-check`, `.account-message` with `--success`, `--error` and
+`--summary`, `.account-button` (`--primary`, `--danger`, `--google`), `.account-auth__link`,
+`.account-auth__alt`. Invalid inputs carry `aria-invalid="true"`: style that, not a class.
+
+### Form errors
+
+Every account form shows its errors the same way:
+
+- **A field's message** shows right under the field (`partials/field-error`), small and regular
+  weight, with an icon. Its input gets `aria-invalid="true"` and `aria-describedby` pointing at
+  it (`partials/aria`), and a danger border with a soft ring.
+- **A problem that isn't one field's** is reported under the `auth` key (`FormErrors::FORM`):
+  a wrong password ("These details don't match an account"), too many attempts, an unverified
+  email, Google refusing. The captcha is under `captcha`. They show once, as one compact tinted
+  banner above the form (`partials/messages`, `role="alert"`), and mark no field. Your own code
+  can do the same: `throw ValidationException::withMessages([FormErrors::FORM => '…'])`.
+- **A summary** ("Some details need another look") joins them above the form only from
+  `sunrice-account.errors.summary_from` failing fields (3); with fewer, the fields' own messages are
+  enough. `null` turns it off.
+- **Focus**: after a submit with errors, a few lines of script (`partials/focus-invalid`, pushed
+  to the `head` stack) move focus to the first invalid field, which reads out its message, and
+  clear a field's error colour once it's edited. Without JavaScript everything else works the same.
+  `sunrice-account.errors.focus_first_invalid => false` leaves focus alone.
+
+The common messages are the package's own translations, `account::validation` (`<field>.<rule>`;
+`new_password` for the forms that choose one), e.g. "Enter your email address." and "Enter an
+email address like name@example.com.", in English and Indonesian. Change any line in
+`lang/vendor/account/<locale>/validation.php`:
+
+```php
+// lang/vendor/account/en/validation.php
+return ['email' => ['required' => 'We need your email to sign you in.']];
+```
+
+To rearrange, hide or replace any of it, publish the partials (`partials/messages`,
+`partials/field-error`, `partials/aria`, `partials/focus-invalid`) and edit your copies; an
+empty `partials/focus-invalid` removes the script. `Sunrice\Account\View\FormErrors` gives your
+copies (and your own pages) the same answers: `field($errors, $name, $bag)`, `banner($errors)`,
+`id($name)`.
+
 ## Signing in and registering
 
 | Page | Route | |

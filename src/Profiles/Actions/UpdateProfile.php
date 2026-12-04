@@ -50,7 +50,7 @@ final class UpdateProfile
             'accepts_marketing' => ['nullable', 'boolean'],
             'current_password' => ['nullable', 'string', 'max:255'],
             ...Fields::rules($fields),
-        ], [], FieldNames::all($fields))->validate();
+        ], FieldNames::messages(), FieldNames::all($fields))->validate();
 
         $event = new ProfileUpdating($user, [
             'name' => Input::string($data, 'name'),
@@ -69,14 +69,14 @@ final class UpdateProfile
         if ($emailChanged) {
             // The current password, then whether the address is free, each at most 5 wrong tries in 10 minutes:
             // a stolen session can't guess the password, nor list which addresses have an account.
-            Throttle::account('profile', $user->getKey(), 'email');
+            Throttle::account('profile', $user->getKey());
             if ($profile->password_set && ! Hash::check(Input::string($data, 'current_password'), $user->getAuthPassword())) {
-                Throttle::account('profile', $user->getKey(), 'email', hit: true);
+                Throttle::account('profile', $user->getKey(), hit: true);
 
                 throw ValidationException::withMessages(['current_password' => __('account::account.profile.email_needs_password')]);
             }
             if ($user->newQuery()->where('email', $email)->whereKeyNot($user->getKey())->exists()) {
-                Throttle::account('profile', $user->getKey(), 'email', hit: true);
+                Throttle::account('profile', $user->getKey(), hit: true);
 
                 throw ValidationException::withMessages(['email' => __('account::account.profile.email_unavailable')]);
             }

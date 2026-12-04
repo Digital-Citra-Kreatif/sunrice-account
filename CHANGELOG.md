@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+**Upgrading**: `composer update sunrice/account`, then `php artisan view:clear`. No migrations. If
+you published `partials/messages`, `partials/field-error`, `partials/aria` or `partials/styles`,
+start again from the package's; if you published the translations, add `validation.php`. Code that
+read `$errors->first('email')` after a failed sign-in reads `$errors->first('auth')`.
+
+- **Clear, accessible form errors by default.** A field's message is small, regular weight and in
+  the danger colour with an icon, right under the field; the input gets a danger border with a soft
+  ring, `aria-invalid` and `aria-describedby` pointing at the message.
+- **Form-level problems under an `auth` key.** A wrong password, too many attempts, an unverified
+  email and Google refusing are reported under `auth` (`View\FormErrors::FORM`), not `email`, and
+  show as one compact tinted banner with an icon above the form, without marking the email field.
+  The captcha shows there too.
+- **The "check the fields" summary only from 3 failing fields**
+  (`sunrice-account.errors.summary_from`, `null` for never). With fewer, the fields' messages are
+  enough.
+- **Friendlier messages** for the common rules ("Enter your email address.", "Enter an email
+  address like name@example.com.", "The two passwords don't match."), in English and Indonesian:
+  `account::validation`, overridable in `lang/vendor/account/<locale>/validation.php`.
+- **Focus moves to the first invalid field** after a submit with errors (`partials/focus-invalid`,
+  a few lines of script; `sunrice-account.errors.focus_first_invalid` turns it off). Without
+  JavaScript nothing changes.
+- **Styles**: new tokens `--account-danger-bg`, `--account-danger-ring`, `--account-success-bg`,
+  `--account-focus-ring`, `--account-focus-offset` and `--account-error-icon`; `--account-danger`
+  is now `#b42318` (AA on white, the page background and the tint). One focus ring
+  (`:focus-visible`, 2px with an offset) for fields, buttons, links and checkboxes, with no
+  border change. Sign-in cards on a 4/8px scale with tokens: `--account-card-padding`,
+  `--account-title-size`, `--account-title-gap`, `--account-intro-gap`, `--account-label-gap`,
+  `--account-error-gap`, `--account-field-gap`, `--account-button-gap`, `--account-links-gap`.
+  Banners are tinted, without a border. The active My Account menu item's text shows again in the
+  package's layout.
+- `View\FormErrors` (`@api`): `field()`, `banner()`, `id()`, for published partials and your own
+  pages. See [Form errors](docs/index.md#form-errors) and
+  [Restyling the account pages](docs/index.md#restyling-the-account-pages).
+
 ## 0.2.3 (2026-12-02)
 
 **Upgrading from 0.2.2**: `composer update sunrice/account`, then `php artisan view:clear`. No

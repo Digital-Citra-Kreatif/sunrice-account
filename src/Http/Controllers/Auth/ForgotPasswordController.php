@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Sunrice\Account\Auth\Actions\SendPasswordResetLink;
 use Sunrice\Account\Auth\Throttle;
+use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\Captcha;
 
@@ -25,7 +26,7 @@ final class ForgotPasswordController
 
     public function store(Request $request, SendPasswordResetLink $send): RedirectResponse
     {
-        $request->validate(['email' => ['required', 'string', 'email', 'max:190']]);
+        $request->validate(['email' => ['required', 'string', 'email', 'max:190']], FieldNames::messages());
         $email = $request->string('email')->toString();
         Throttle::check('reset', $request, $email, 3, 10);
         Throttle::hit('reset', $request, $email, 600);
