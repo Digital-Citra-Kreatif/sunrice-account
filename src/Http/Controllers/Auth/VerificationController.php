@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Sunrice\Account\Auth\Actions\SendVerificationLink;
 use Sunrice\Account\Auth\Actions\VerifyEmail;
+use Sunrice\Account\Auth\SignInHandoff;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
@@ -95,6 +96,11 @@ final class VerificationController
         }
 
         $verifiedNow = $verify->handle($user, $locale);
+        $proof = 'verify|'.$id.'|'.$hash;
+        if (! $verifiedNow && ($followed = SignInHandoff::follow($request, $proof)) !== null) {
+            // Opened twice at once in this browser: the other request signed in; go on with it.
+            return $followed;
+        }
 
         // It signs in only the first time, and never over someone signed in: a link opened again,
         // or sent to someone else, isn't a way into the account (or a way to swap theirs for it).
@@ -105,6 +111,8 @@ final class VerificationController
         if (! $verifiedNow || $current !== null || SiteGuard::refusesStaff($user) || $accounts->isLocked($user)) {
             return redirect()->to(AccountRoutes::url('sunrice.account.login', [], $locale))->with('account.status', __('account::auth.verify.done'));
         }
+        $from = $request->session()->getId();
+        SignInHandoff::start($from, $proof);
         SiteGuard::get()->login($user);
         $request->session()->regenerate();
         event(new SignedIn($user, 'verification'));
@@ -115,7 +123,9 @@ final class VerificationController
         $target = is_string($return) && $return !== '' ? Redirects::siteUrl($request, $return) : null;
         $target ??= Redirects::intended($request) !== null ? Redirects::afterSignIn($request) : AccountRoutes::url('sunrice.account.dashboard', [], $locale);
         Redirects::clearIntended($request);
+        $status = __('account::auth.verify.done');
+        SignInHandoff::finish($from, $proof, $user, $request->session()->getId(), $target, is_string($status) ? $status : null);
 
-        return redirect()->to($target)->with('account.status', __('account::auth.verify.done'));
+        return redirect()->to($target)->with('account.status', $status);
     }
 }

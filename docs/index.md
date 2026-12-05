@@ -549,7 +549,9 @@ asked for it (the panel's `EmailCodes`, purpose `account-login`); 5 wrong tries 
 one address lock it for 15 minutes, and there are 10 tries per 10 minutes per email and IP on top.
 Asking again replaces it (at most once a minute, 5 an hour per address). A code proves the email,
 so it verifies an unverified one. Codes go out as the `account_login_code` account email and sign
-in on the account guard only. Nothing is needed from your user model or database.
+in on the account guard only. Each code also has a row in `account_login_codes` (a migration
+since 0.3.2) holding its tries and whether it was used; rows of long-expired codes are deleted as new
+codes are sent.
 
 **Google** (`googleLogin`): set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (or
 `services.google`) and give Google the callback URL `https://your-site/account/login/google/callback`.
@@ -606,6 +608,48 @@ not signed in by it.
   in at once and answers "check your email" for a taken one.
 - **Limits:** 20 wrong passwords an hour for one email from any IP, 5 sign-in codes an hour to one
   email, 5 wrong current passwords in 10 minutes on the profile page, besides the per-IP ones.
+- **Double taps and parallel requests** (see [Double taps and parallel requests](#double-taps-and-parallel-requests)).
+
+### Double taps and parallel requests
+
+A browser can send the same form twice at once (a double tap, a slow connection), and a script can
+fire many guesses in one session at the same instant. Each such request reads the session as it
+was when it started, so counts kept only in the session can't be trusted. Since 0.3.2:
+
+- **Sign-in code tries are counted in the database.** Each check first takes one of the code's 5
+  tries with a conditional `UPDATE … SET attempts = attempts + 1 WHERE attempts < 5`, and the
+  right code is used with `UPDATE … SET used_at = now WHERE used_at IS NULL`: however many requests
+  arrive at once, a code is compared at most 5 times and signs in once. The 5th wrong try ends it.
+- **The code check and the verification link block on the session** (Laravel's `->block(10, 10)`
+  on `sunrice.account.code.consume` and `sunrice.account.verify`): parallel requests of one
+  session run one after the other. This takes a cache lock on `session.block_store` (else the
+  default cache store); every Laravel store but `null` has locks, and several web servers need a
+  shared one (redis, database, memcached).
+- **The second tap goes on signed in.** Signing in moves the session to a new id; the second
+  request still carries the old cookie and, answered "incorrect", would leave the browser signed out
+  (it keeps the last answer). The request that signs in leaves a note for one minute, keyed by the
+  old session and the code (or link) that proved it (`Auth\SignInHandoff`, in the cache); a later
+  request from that session with the same proof continues in the signed-in session and goes to the
+  same page. Another browser, or another code, can't follow it.
+- **A verification link verifies once** (`UPDATE … WHERE email_verified_at IS NULL`): the
+  `Verified` event and the welcome email happen once, and only that request signs in; a second
+  opening in the same browser follows it as above.
+- **A reset link resets once.** The reset runs with the account's row locked, so a second submit
+  finds the link used. That submit, if it carries the same link and password within two minutes,
+  answers "done" too instead of "this link is invalid".
+
+**Testing it.** `tests/Concurrency` sends real parallel requests: it starts several PHP processes
+that boot the app on one MySQL/MariaDB database with file sessions and a file cache in a shared
+folder, and post with the same session cookie at the same instant. It is skipped unless enabled:
+
+```bash
+ACCOUNT_CONCURRENCY_TESTS=1 DB_CONNECTION=mariadb DB_HOST=127.0.0.1 DB_DATABASE=account_race \
+DB_USERNAME=… DB_PASSWORD=… vendor/bin/pest tests/Concurrency
+```
+
+Use an empty database: the tests migrate it and commit their rows. `tests/Feature/DoubleSubmitTest`
+replays the same cases one request after another on SQLite (a request given the session as a
+parallel one would have read it).
 - Names and addresses visitors type are text in staff emails, never Markdown links.
 
 ### Events

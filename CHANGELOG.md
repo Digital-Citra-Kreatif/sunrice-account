@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+## 0.3.2 (2026-12-05)
+
+**Upgrading from 0.3.1**: `composer update sunrice/account`, then `php artisan migrate` (a new
+`account_login_codes` table). Nothing to publish. The code check and the verification link now
+take a session lock: keep a cache store with locks (any Laravel store but `null`; a shared one
+when several web servers serve the site, `session.block_store`).
+
+- **Sign-in codes: 5 tries, even all at once.** Parallel wrong guesses in one session could each
+  read the session before the others were counted and get about 10 tries for a code. Tries are
+  now counted with a conditional `UPDATE` in `account_login_codes` (`attempts < 5`), and the 5th
+  wrong one ends the code.
+- **Double-tapping "Sign in" signs in once and stays signed in.** Several requests with the
+  right code could all sign in, and the browser could end on the old session's answer: signed
+  out, with the code still working in that browser. The code is now used by one conditional
+  `UPDATE` (`used_at IS NULL`), the check blocks on the session (`->block()`), and the second tap
+  continues in the signed-in session and goes to the same page (`Auth\SignInHandoff`).
+- **Verification link opened twice at once:** verified once (one `Verified` event, one welcome
+  email, `UPDATE … WHERE email_verified_at IS NULL`), signed in once, and the second opening in
+  that browser follows the first instead of landing on the sign-in page.
+- **Reset form sent twice:** the link resets the password once (the account's row is locked
+  while it does), and the second submit answers "done" when it carries the same link and
+  password, instead of "this link is invalid".
+- `LoginCodes::consume()` can also answer `'used'` (by a parallel request); new constant
+  `LoginCodes::MAX_ATTEMPTS`.
+- New concurrency tests (`tests/Concurrency`, MySQL/MariaDB, skipped unless
+  `ACCOUNT_CONCURRENCY_TESTS=1`); see [Double taps and parallel requests](docs/index.md#double-taps-and-parallel-requests).
+
 ## 0.3.1 (2026-12-05)
 
 **Upgrading from 0.3.0**: `composer update sunrice/account`, then `php artisan view:clear`. No

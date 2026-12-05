@@ -41,13 +41,31 @@ final class VerifyEmail
         return $this->handle($user, $locale);
     }
 
-    /** @return bool whether it was verified just now (false when it already was) */
+    /**
+     * Verified once, even when the link is opened twice at the same time:
+     * a conditional UPDATE (`email_verified_at IS NULL`) decides which
+     * request verified it, and only that one fires the events (the welcome
+     * email).
+     *
+     * @return bool whether it was verified just now (false when it already was)
+     */
     public function handle(Model&Authenticatable $user, string $locale): bool
     {
         if (Verification::verified($user)) {
             return false;
         }
-        $user->forceFill(['email_verified_at' => now()])->save();
+        $now = $user->freshTimestamp();
+        $verified = $user->newQuery()->whereKey($user->getKey())->whereNull('email_verified_at')
+            ->update(['email_verified_at' => $now]);
+        if ($verified === 0) {
+            // Verified meanwhile, by a parallel request.
+            $user->setAttribute('email_verified_at', $user->newQuery()->whereKey($user->getKey())->value('email_verified_at') ?? $now);
+            $user->syncOriginalAttribute('email_verified_at');
+
+            return false;
+        }
+        $user->setAttribute('email_verified_at', $now);
+        $user->syncOriginalAttribute('email_verified_at');
         if ($user instanceof MustVerifyEmail) {
             event(new LaravelVerified($user));
         }
