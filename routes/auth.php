@@ -25,7 +25,9 @@ Route::middleware(RedirectIfAuthenticated::class)->group(function () use ($suffi
     // No honeypot: it's sent from the sign-in form (which a password manager may fill and send at once); throttled and behind the captcha.
     Route::post($login.'/code', [Auth\LoginCodeController::class, 'send'])->name('sunrice.account.code.send'.$suffix);
     Route::get($login.'/code', [Auth\LoginCodeController::class, 'show'])->name('sunrice.account.code'.$suffix);
-    Route::post($login.'/code/check', [Auth\LoginCodeController::class, 'consume'])->name('sunrice.account.code.consume'.$suffix);
+    // One check at a time per session (a cache lock, `session.block_store`): parallel taps or guesses
+    // read the session one after the other, never the same copy of the pending code.
+    Route::post($login.'/code/check', [Auth\LoginCodeController::class, 'consume'])->block(10, 10)->name('sunrice.account.code.consume'.$suffix);
     Route::get($login.'/google', [Auth\GoogleController::class, 'redirect'])->name('sunrice.account.google'.$suffix);
 });
 

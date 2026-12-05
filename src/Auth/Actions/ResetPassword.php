@@ -8,6 +8,8 @@ use Illuminate\Auth\Passwords\PasswordBroker as LaravelPasswordBroker;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
@@ -31,9 +33,18 @@ use Sunrice\Admin\Security\AccountGuard;
  * The link is checked before the password, so the password's rules (a site
  * account's, or the panel's policy for staff: PasswordRules) never tell
  * anyone without a working link which kind of account an address has.
+ *
+ * A link works once, even submitted twice at the same time: the reset runs
+ * with the account's row locked, so the second request sees the token
+ * already gone. That second request (a double tap) still answers as done
+ * when the same link set the same password a moment ago, instead of
+ * "this link is invalid" over a reset that worked.
  */
 final class ResetPassword
 {
+    /** How long a used link still answers "done" to the same form sent again. */
+    private const DONE_SECONDS = 120;
+
     /**
      * @param  array<array-key, mixed>  $input  token, email, password, password_confirmation
      *
@@ -58,32 +69,76 @@ final class ResetPassword
             return $valid ? $user : null;
         }, 200_000);
         if (! $account instanceof Authenticatable) {
+            if (self::justDone($input)) {
+                return;
+            }
             throw ValidationException::withMessages(['token' => __('account::auth.reset.invalid')]);
         }
         Validator::make($input, [
             'password' => PasswordRules::rules($account),
         ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true))->validate();
 
-        $status = Passwords::broker()->reset(
-            ['email' => Users::normalizeEmail(Input::string($data, 'email')), 'token' => Input::string($data, 'token'), 'password' => Input::string($data, 'password')],
-            function (mixed $user, string $password): void {
-                if (! $user instanceof Model || ! $user instanceof Authenticatable) {
-                    return;
-                }
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                    'remember_token' => Str::random(60),
-                    'email_verified_at' => $user->getAttribute('email_verified_at') ?? now(),
-                ])->save();
-                Profile::forUser($user)->forceFill(['password_set' => true])->save();
-                // Every session ends: one someone else holds, who may be why the password was reset.
-                app(AccountGuard::class)->signOutEverywhere($user, false);
-                event(new PasswordReset($user));
-            },
-        );
+        $email = Users::normalizeEmail(Input::string($data, 'email'));
+        $token = Input::string($data, 'token');
+        $password = Input::string($data, 'password');
+        $status = DB::connection($account->getConnectionName())->transaction(function () use ($account, $email, $token, $password): mixed {
+            // One reset at a time per account: the token is read (and deleted) after this lock.
+            $account->newQuery()->whereKey($account->getKey())->lockForUpdate()->first();
 
-        if ($status !== Password::PASSWORD_RESET) {
-            throw ValidationException::withMessages(['token' => __('account::auth.reset.invalid')]);
+            return Passwords::broker()->reset(
+                ['email' => $email, 'token' => $token, 'password' => $password],
+                function (mixed $user, string $password): void {
+                    if (! $user instanceof Model || ! $user instanceof Authenticatable) {
+                        return;
+                    }
+                    $user->forceFill([
+                        'password' => Hash::make($password),
+                        'remember_token' => Str::random(60),
+                        'email_verified_at' => $user->getAttribute('email_verified_at') ?? now(),
+                    ])->save();
+                    Profile::forUser($user)->forceFill(['password_set' => true])->save();
+                    // Every session ends: one someone else holds, who may be why the password was reset.
+                    app(AccountGuard::class)->signOutEverywhere($user, false);
+                    event(new PasswordReset($user));
+                },
+            );
+        });
+
+        if ($status === Password::PASSWORD_RESET) {
+            Cache::put(self::doneKey($email, $token), true, self::DONE_SECONDS);
+
+            return;
         }
+        if (self::justDone($input)) {
+            return;
+        }
+
+        throw ValidationException::withMessages(['token' => __('account::auth.reset.invalid')]);
+    }
+
+    /**
+     * A double submit's later request: the same link set this same
+     * password a moment ago (the link is used up by then).
+     *
+     * @param  array<array-key, mixed>  $input
+     */
+    private static function justDone(array $input): bool
+    {
+        $email = Users::normalizeEmail(Input::string($input, 'email'));
+        if (! Cache::has(self::doneKey($email, Input::string($input, 'token')))) {
+            return false;
+        }
+        $user = Users::findByEmail($email);
+
+        $hash = $user?->getAttribute('password');
+
+        return is_string($hash) && Hash::check(Input::string($input, 'password'), $hash);
+    }
+
+    private static function doneKey(string $email, string $token): string
+    {
+        $key = config('app.key');
+
+        return 'sunrice-account-reset:'.hash_hmac('sha256', $email.'|'.$token, is_string($key) ? $key : '');
     }
 }

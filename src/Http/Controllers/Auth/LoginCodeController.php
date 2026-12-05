@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\Actions\CreateProvenAccount;
 use Sunrice\Account\Auth\Actions\VerifyEmail;
 use Sunrice\Account\Auth\LoginCodes;
+use Sunrice\Account\Auth\SignInHandoff;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
@@ -25,6 +26,13 @@ use Sunrice\Admin\Security\Captcha;
 /**
  * Signing in with an emailed code: ask for one, then enter it. The code
  * proves the email, so it verifies an unverified one.
+ *
+ * Checking a code is safe against parallel requests of one session: the
+ * route blocks on the session (one check at a time, `->block()`), the
+ * code's tries and its use are counted atomically (LoginCodes), and a
+ * double tap's second request, finding its sibling signed in with the same
+ * code, follows it into the signed-in session (SignInHandoff) instead of
+ * answering "incorrect" with the old session's cookie.
  */
 final class LoginCodeController
 {
@@ -99,10 +107,19 @@ final class LoginCodeController
         // One answer for every failure (wrong, expired, used up, too many tries, no code sent): an
         // address that got no code can't be told apart from a mistyped one.
         $incorrect = ValidationException::withMessages(['code' => __('account::auth.code.incorrect')]);
+        $typed = $request->string('code')->toString();
+        $proof = 'code|'.(preg_replace('/\D/', '', $typed) ?? '');
         $pending = $codes->pending($request);
         $portal = AuthPortal::current($request);
-        if ($pending === null || $pending['email'] !== $email || ($pending['data']['portal'] ?? null) !== $portal
-            || $codes->consume($request->string('code')->toString(), $request) !== null) {
+        if ($pending === null || $pending['email'] !== $email || ($pending['data']['portal'] ?? null) !== $portal) {
+            // A double tap's second request: its sibling signed in with this code and ended the code.
+            return SignInHandoff::follow($request, $proof) ?? throw $incorrect;
+        }
+        $refused = $codes->consume($typed, $request);
+        if ($refused === 'used') {
+            return SignInHandoff::follow($request, $proof) ?? throw $incorrect;
+        }
+        if ($refused !== null) {
             throw $incorrect;
         }
         $user = Users::findByEmail($pending['email']);
@@ -123,13 +140,18 @@ final class LoginCodeController
         }
 
         $remember = $request->boolean('remember');
+        $from = $request->session()->getId();
+        SignInHandoff::start($from, $proof);
         SiteGuard::get()->login($user, $remember);
         $request->session()->forget([self::SESSION, self::REMEMBER, self::PORTAL]);
         $request->session()->regenerate();
         event(new SignedIn($user, $method, $remember));
 
-        $to = redirect()->to(Redirects::afterSignIn($request));
+        $target = Redirects::afterSignIn($request);
+        $status = $method === 'registration' ? __('account::auth.register.welcome') : null;
+        SignInHandoff::finish($from, $proof, $user, $request->session()->getId(), $target, is_string($status) ? $status : null);
+        $to = redirect()->to($target);
 
-        return $method === 'registration' ? $to->with('account.status', __('account::auth.register.welcome')) : $to;
+        return is_string($status) ? $to->with('account.status', $status) : $to;
     }
 }

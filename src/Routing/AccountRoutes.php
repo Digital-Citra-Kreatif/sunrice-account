@@ -149,7 +149,8 @@ final class AccountRoutes
         // The verification link: one fixed address (signed), its language in ?lang=.
         Route::middleware(['web', NoIndex::class])->prefix(self::prefix())
             ->get(self::path('verify').'/{id}/{hash}', [VerificationController::class, 'verify'])
-            ->whereNumber('id')->name('sunrice.account.verify');
+            // Opened twice at once (a double click): one request at a time per session.
+            ->block(10, 10)->whereNumber('id')->name('sunrice.account.verify');
         // Google's callback: one fixed address (the one given to Google), its language from the session.
         Route::middleware(['web', NoIndex::class])->prefix(self::prefix())
             ->get(self::path('login').'/google/callback', [GoogleController::class, 'callback'])
