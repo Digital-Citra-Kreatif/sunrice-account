@@ -110,4 +110,12 @@ return [
     ],
     'captcha' => 'Please confirm you\'re not a robot.',
     'throttled' => 'Too many attempts. Try again in :seconds seconds.',
+    // A new password's rules (PasswordRules): the line under the field, and what it lacks.
+    'password' => [
+        'hint' => 'At least :min characters.',
+        'hint_staff' => 'At least :min characters, with upper and lower case letters, a number and a symbol.',
+        'min' => 'Use at least :min characters.',
+        'personal' => 'Don\'t use your email address or name as the password.',
+        'leaked' => 'This password has appeared in a data leak. Please choose another.',
+    ],
 ];

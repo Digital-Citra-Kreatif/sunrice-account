@@ -10,18 +10,19 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Sunrice\Account\Auth\PasswordRules;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Events\PasswordChanged;
 use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\Support\Input;
-use Sunrice\Admin\Auth\PasswordPolicy;
 use Sunrice\Admin\Security\AccountGuard;
 
 /**
  * Changes an account's password from its profile page: the current one
  * first, unless it never set one (accounts made by Google). A new remember
- * token signs out "remember me" on other devices.
+ * token signs out "remember me" on other devices. The new password follows
+ * PasswordRules: a site account's rules, the panel's policy for staff.
  */
 final class ChangePassword
 {
@@ -35,7 +36,7 @@ final class ChangePassword
         $profile = Profile::forUser($user);
         $data = Validator::make($input, [
             'current_password' => [$profile->password_set ? 'required' : 'nullable', 'string', 'max:255'],
-            'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordPolicy::rules($user)],
+            'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordRules::rules($user)],
         ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true))->validate();
         Throttle::account('password', $user->getKey());
         if ($profile->password_set && ! Hash::check(Input::string($data, 'current_password'), $user->getAuthPassword())) {

@@ -50,7 +50,8 @@
             </label>
         @endif
         <label class="account-field"><span>{{ __('account::auth.fields.new_password') }}</span>
-            <input type="password" name="password" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'password', 'bag' => 'password']) required autocomplete="new-password">
+            <input type="password" name="password" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'password', 'bag' => 'password', 'help' => 'account-help-password']) required autocomplete="new-password">
+            <small class="account-field__help" id="account-help-password">{{ \Sunrice\Account\Auth\PasswordRules::hint($user) }}</small>
             @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'password', 'bag' => 'password'])
         </label>
         <label class="account-field"><span>{{ __('account::auth.fields.password_confirmation') }}</span>

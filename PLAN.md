@@ -29,7 +29,8 @@ sunrice-commerce's customer accounts. Commerce today has all of this built in
 - Plugins can't add columns to Administration → Users. The app swaps that screen with
   `$panel->userResource()`: we ship `AccountUserResource`, listing staff only, which commerce's
   `StaffUserResource` extends.
-- Reused from the panel and the CMS (`@api`): `Captcha`, `PasswordPolicy`, `Locales`,
+- Reused from the panel and the CMS (`@api`): `Captcha`, `PasswordPolicy` (for staff; site accounts
+  have `PasswordRules`), `Locales`,
   `PageCache::skipWhen()`, honeypot, `defaultRole()`, `SyncPermissions`, `MailBrand`,
   `RecordsActor`, the panel's settings table.
 

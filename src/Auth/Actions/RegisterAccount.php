@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
+use Sunrice\Account\Auth\PasswordRules;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Events\Registered;
 use Sunrice\Account\Events\Registering;
@@ -19,14 +20,14 @@ use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\Support\Input;
-use Sunrice\Admin\Auth\PasswordPolicy;
 
 /**
  * Creates an account from the registration form: the user (in the app's
  * users table), its default roles and its profile. An email that already
  * has an account creates nothing: its owner is told by email instead, and
  * the visitor gets the same answer, so the form never reveals who has an
- * account.
+ * account. The password follows a site account's rules (PasswordRules):
+ * 8+ characters, not the email or name, not leaked.
  */
 final class RegisterAccount
 {
@@ -100,7 +101,7 @@ final class RegisterAccount
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:190'],
             'phone' => $phone === 'required' ? ['required', 'string', 'max:30'] : ['nullable', 'string', 'max:30'],
-            'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordPolicy::rules()],
+            'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordRules::rules()],
             'accepts_marketing' => ['nullable', 'boolean'],
             'terms' => $this->settings->termsUrl !== '' ? ['accepted'] : ['nullable'],
         ];

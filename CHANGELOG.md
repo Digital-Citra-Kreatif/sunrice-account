@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.3.1 (2026-12-05)
+
+**Upgrading from 0.3.0**: `composer update sunrice/account`, then `php artisan view:clear`. No
+migrations. A published `config/sunrice-account.php` gets the new `passwords` keys' defaults on its
+own; if you published `partials/aria`, `auth/register-form`, `auth/reset-password` or `profile`,
+copy the password hint from the package's views (and the `help` parameter of `partials/aria`).
+
+- **Friendlier passwords for site accounts.** Registering, resetting and changing a shopper's
+  password now asks for at least 8 characters (`sunrice-account.passwords.min`, never fewer than
+  8), not the email address or name, and not a password from a known data leak (Have I Been Pwned
+  by k-anonymity, `sunrice-account.passwords.uncompromised`, on by default; accepted when the
+  service can't be reached). No more upper/lower case, number and symbol rules for shoppers.
+- **Staff keep the panel's policy.** Users who open the admin (`Accounts::isStaff()`) still get
+  `Sunrice\Admin\Auth\PasswordPolicy` (Settings → Security) on the site's reset and profile
+  forms; a reset follows the policy of the account its link is for.
+- **Reset links are checked before the password**, so an invalid link gets the invalid-link
+  message whatever the password, and the rules never tell staff addresses from shoppers'.
+- **A short hint under every new password field**: "At least 8 characters." / "Minimal 8
+  karakter." (`account::auth.password.hint`), read out with the field. A leaked password reads
+  "This password has appeared in a data leak. Please choose another."
+- New `@api` `Sunrice\Account\Auth\PasswordRules` (`rules()`, `problems()`, `hint()`,
+  `minLength()`, `checksLeaks()`, `staff()`); see [Passwords](docs/index.md#passwords).
+- Signing in on the site never asks a shopper to choose a stronger password (the panel's prompt
+  stays on panel pages only); covered by a test.
+
+
 ## 0.3.0 (2026-12-04)
 
 **Upgrading from 0.2.3** (breaking, before 1.0): `composer update sunrice/account`, then

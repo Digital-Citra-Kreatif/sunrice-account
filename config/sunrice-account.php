@@ -77,6 +77,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Passwords
+    |--------------------------------------------------------------------------
+    |
+    | The rules for a site account's new password (registering, a reset link,
+    | the profile page): at least `min` characters (never fewer than 8), not
+    | the account's email address or name, and, with `uncompromised`, not in
+    | a known data leak (Have I Been Pwned, by k-anonymity: only the first 5
+    | characters of the password's SHA-1 hash leave the server; when it can't
+    | be reached, passwords are accepted). No upper/lower case, number or
+    | symbol rules. Staff (users who open the admin) keep the panel's password
+    | policy, Settings → Security, on the site too.
+    |
+    */
+
+    'passwords' => [
+        'min' => 8,
+        'uncompromised' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sign in with Google
     |--------------------------------------------------------------------------
     |

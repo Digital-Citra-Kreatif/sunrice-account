@@ -19,7 +19,8 @@
                 @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'email'])
             </label>
             <label class="account-field"><span>{{ __('account::auth.fields.new_password') }}</span>
-                <input type="password" name="password" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'password']) required autocomplete="new-password" autofocus>
+                <input type="password" name="password" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'password', 'help' => 'account-help-password']) required autocomplete="new-password" autofocus>
+                <small class="account-field__help" id="account-help-password">{{ \Sunrice\Account\Auth\PasswordRules::hint() }}</small>
                 @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'password'])
             </label>
             <label class="account-field"><span>{{ __('account::auth.fields.password_confirmation') }}</span>
