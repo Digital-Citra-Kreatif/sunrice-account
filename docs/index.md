@@ -403,7 +403,8 @@ What protects them:
 - Rate limits per email + IP and per IP: 5 and 30 sign-in attempts a minute, 5 registrations an
   hour from one address, 3 and 10 reset links per 10 minutes.
 - The panel's captcha (`sunrice-admin.captcha`) when it's set up, and a honeypot on the forms that send email (not on password sign-in, which password managers send at once; it is throttled).
-- New passwords follow the panel's password policy (Settings → Security).
+- New passwords follow [Passwords](#passwords): a short, friendly policy for site accounts, the
+  panel's password policy (Settings → Security) for staff.
 - Locked accounts (`AccountGuard::lock()`) can't sign in. While the site shares the admin's guard,
   accounts that open the admin are sent to the admin's sign-in, which has its own protections.
 - Nothing tells a visitor whether an email has an account: every sign-in refusal reads the same,
@@ -412,6 +413,46 @@ What protects them:
 
 New accounts get the default roles (`defaultRoles`) and a profile with their phone,
 language and marketing consent.
+
+### Passwords
+
+`Sunrice\Account\Auth\PasswordRules` (`@api`) has the rules for every password chosen on the site
+(registering, a reset link, the profile page). It looks at whose password it is:
+
+| Who | Rules |
+|---|---|
+| Site accounts (shoppers: users who don't open the admin) | At least `sunrice-account.passwords.min` characters (default 8, never fewer than 8); not the account's email address or name; and, with `sunrice-account.passwords.uncompromised` (default `true`), not in a known data leak. No upper/lower case, number or symbol rules. |
+| Staff (`Accounts::isStaff()`: they open the admin) | The panel's `PasswordPolicy`, unchanged: with Settings → Security → Require strong passwords on, 12+ characters, upper and lower case, a number and a symbol, not their email or name, not leaked. |
+
+A registration is always a site account's. A reset follows the policy of the account the link is
+for, and the link is checked first (an invalid link gets the invalid-link message whatever the
+password), so the rules never tell someone without a working link whether an address is staff's.
+
+The leak check asks Have I Been Pwned's Pwned Passwords range API by k-anonymity: only the first 5
+characters of the password's SHA-1 hash leave the server, with padding. It fails open like the
+panel's: when the service can't be reached (3 seconds) or answers with an error, the password is
+accepted and a warning is logged once an hour. Turn it off with
+`'passwords' => ['uncompromised' => false]` (and in tests, so they don't call it).
+
+Under each new password field the forms show one short line, `account::auth.password.hint` ("At
+least 8 characters." / "Minimal 8 karakter."), tied to the input by `aria-describedby`; staff on
+the profile page see the panel's rules there instead (`hint_staff`). The messages are
+`account::auth.password.min`, `.personal` and `.leaked` ("This password has appeared in a data
+leak. Please choose another.").
+
+```php
+'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordRules::rules($user)],
+PasswordRules::problems('kursijati', $user);   // [] when it passes, else ['min' => '…', …]
+PasswordRules::hint($user);                     // "At least 8 characters."
+```
+
+The panel's "Ask people with a weak password to change it when they sign in" is about the admin:
+it runs on the admin's sign-in and only panel pages lead to "Choose a stronger password". Signing in
+on the site never asks a site account to choose a stronger password.
+
+*Proposed for Sunrice admin*: making `Sunrice\Admin\Auth\LeakedPasswords` `@api` (or a
+`PasswordPolicy::leaked(string)`), so this package could reuse the panel's leak check instead of
+keeping its own copy of it (`Sunrice\Account\Auth\LeakedPasswords`, `@internal`).
 
 ### Portal signup policy
 

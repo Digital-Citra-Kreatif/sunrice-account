@@ -36,6 +36,7 @@ class TestCase extends Orchestra
         $app['config']->set('sunrice-cms.locale_names', ['id' => 'Bahasa Indonesia', 'en' => 'English']);
         // No calls to Have I Been Pwned from the tests.
         $app['config']->set('sunrice-admin.auth.password_uncompromised', false);
+        $app['config']->set('sunrice-account.passwords.uncompromised', false);
         $app['config']->set('sunrice-account.portals', [
             'store' => ['registrationByCode' => false, 'registrationByGoogle' => false],
             'members' => ['registrationForm' => false],

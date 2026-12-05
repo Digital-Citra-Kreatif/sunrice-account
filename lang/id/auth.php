@@ -110,4 +110,12 @@ return [
     ],
     'captcha' => 'Pastikan Anda bukan robot.',
     'throttled' => 'Terlalu banyak percobaan. Coba lagi dalam :seconds detik.',
+    // A new password's rules (PasswordRules): the line under the field, and what it lacks.
+    'password' => [
+        'hint' => 'Minimal :min karakter.',
+        'hint_staff' => 'Minimal :min karakter, dengan huruf besar dan kecil, angka, dan simbol.',
+        'min' => 'Gunakan minimal :min karakter.',
+        'personal' => 'Jangan gunakan alamat email atau nama Anda sebagai kata sandi.',
+        'leaked' => 'Kata sandi ini pernah muncul dalam kebocoran data. Silakan pilih yang lain.',
+    ],
 ];
