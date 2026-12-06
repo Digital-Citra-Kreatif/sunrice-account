@@ -68,7 +68,7 @@ final class AccountServiceProvider extends PackageServiceProvider
         $this->publishes([__DIR__.'/../resources/views' => resource_path('views/vendor/account')], 'sunrice-account-views');
         $this->publishes([__DIR__.'/../lang' => lang_path('vendor/account')], 'sunrice-account-translations');
 
-        $router = $this->app->make(Router::class);
+        $router = app()->make(Router::class);
         $router->aliasMiddleware('sunrice.account.auth', Middleware\Authenticate::class);
         $router->aliasMiddleware('sunrice.account.guest', Middleware\RedirectIfAuthenticated::class);
         $router->aliasMiddleware('sunrice.account.noindex', Middleware\NoIndex::class);
@@ -78,7 +78,7 @@ final class AccountServiceProvider extends PackageServiceProvider
         // plugins have added their pages. The CMS's catch-all is a fallback route, so these win.
         $this->app->booted(function (): void {
             if (! $this->app->routesAreCached()) {
-                $this->app->make(AccountRoutes::class)->register();
+                app()->make(AccountRoutes::class)->register();
             }
         });
 
@@ -89,10 +89,12 @@ final class AccountServiceProvider extends PackageServiceProvider
         Event::listen(DeletionRequested::class, NotifyStaffOfDeletionRequest::class);
         Event::listen(SettingsSaved::class, ClearRouteCache::class);
         Event::listen(SignedIn::class, MarkSessionStart::class);
+        // A user deleted outright takes their profile, Google links and reset token along.
+        $this->app->booted(fn () => Profiles\Listeners\ForgetDeletedUser::register());
 
-        $navigation = $this->app->make(MyAccount\Navigation::class);
-        $navigation->add('announcement', fn (): string => $this->app->make(MyAccount\Announcement::class)->title(), 'sunrice.account.announcement',
-            fn (): bool => $this->app->make(MyAccount\Announcement::class)->position() === 'tab', -10);
+        $navigation = app()->make(MyAccount\Navigation::class);
+        $navigation->add('announcement', fn (): string => app()->make(MyAccount\Announcement::class)->title(), 'sunrice.account.announcement',
+            fn (): bool => app()->make(MyAccount\Announcement::class)->position() === 'tab', -10);
         $navigation->add('overview', fn (): string => (string) __('account::account.dashboard.title'), 'sunrice.account.overview', position: 0);
         $navigation->add('profile', fn (): string => (string) __('account::account.profile.title'), 'sunrice.account.profile', position: 90);
     }

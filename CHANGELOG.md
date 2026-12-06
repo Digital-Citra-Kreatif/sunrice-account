@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.3.3 (2026-12-06)
+
+- **Deleting a user deletes the account's own records.** A user removed outright (Administration →
+  Users, `$user->delete()`, a script) left their account profile (phone, marketing consent,
+  deletion request), Google sign-in links and password-reset token behind. They now go with the
+  user (`Profiles\Listeners\ForgetDeletedUser`, on the auth model's `deleting` event; a soft
+  delete keeps them). Store data is the store's: Sunrice Commerce anonymises its customer and keeps
+  the orders.
+- **Octane / Swoole: listeners read the current request's settings.** The event dispatcher builds
+  listeners in the worker's long-lived container, so `SendWelcomeEmail` held a second copy of the
+  account settings beside the request's own. It now looks them up when it runs, and the provider's
+  closures use the request's container (`app()`) instead of the one they were booted with.
+
 ## 0.3.2 (2026-12-05)
 
 **Upgrading from 0.3.1**: `composer update sunrice/account`, then `php artisan migrate` (a new
