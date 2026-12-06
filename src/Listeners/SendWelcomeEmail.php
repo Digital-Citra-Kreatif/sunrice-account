@@ -20,11 +20,16 @@ use Sunrice\Account\Settings\AccountSettings;
  */
 final class SendWelcomeEmail
 {
-    public function __construct(private AccountSettings $settings) {}
+    // Octane: the event dispatcher builds listeners in the worker's long-lived container, so the settings (read
+    // per request) are looked up when the listener runs, never kept.
+    private function settings(): AccountSettings
+    {
+        return app(AccountSettings::class);
+    }
 
     public function handle(Registered|Verified $event): void
     {
-        if ($event instanceof Registered && ($this->settings->verifyEmail || Verification::verified($event->user))) {
+        if ($event instanceof Registered && ($this->settings()->verifyEmail || Verification::verified($event->user))) {
             return;
         }
         Notification::send($event->user, new WelcomeNotification($event->locale));
