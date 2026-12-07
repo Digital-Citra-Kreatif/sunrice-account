@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 0.3.4 (2026-12-07)
+
+**Upgrading**: `composer update sunrice/account`. Nothing to publish or migrate. A theme with its
+own copy of `auth/login`, `auth/login-form` or `auth/register-form` should take the package's new
+version (or delete the copy; a line above the forms goes in the new `auth/intro`). Your own tests
+of registration errors read the `register` bag: `assertSessionHasErrors('email', null, 'register')`.
+
+- **A failed registration comes back to the Register tab.** It went "back" to the sign-in address
+  (the tabs switch in place), so the Sign in tab opened, with the registration's errors ("The two
+  passwords don't match.") under its password field and the email typed to register in its email
+  field. Registration errors now have their own bag (`register`, `FormErrors::REGISTER`) and return
+  to `/account/register` with the page's query (`?return=/checkout`); the page opens the tab of the
+  form that came back with errors (`FormErrors::tab()`), server-side; each form shows only its own
+  errors and kept input (`FormErrors::old()`; never passwords), and focus goes to the first invalid
+  field. The reverse too: a wrong sign-in sent from the Register address opens Sign in.
+- **"The two passwords don't match" sits under Confirm password** on registering, the reset link
+  and the profile's password form, where the typing went wrong
+  (`PasswordRules::mismatchUnderConfirmation()`); the password's own problems stay under it.
+- **`auth/intro`**: an empty view above the sign-in page's forms, for a theme's line (why checkout
+  asks to sign in) without copying the whole page.
+
 ## 0.3.3 (2026-12-06)
 
 - **Deleting a user deletes the account's own records.** A user removed outright (Administration →

@@ -384,6 +384,28 @@ empty `partials/focus-invalid` removes the script. `Sunrice\Account\View\FormErr
 copies (and your own pages) the same answers: `field($errors, $name, $bag)`, `banner($errors)`,
 `id($name)`.
 
+#### The sign-in page's two tabs
+
+`/account/login` and `/account/register` are one page with two forms, Sign in and Register, that
+share field names (`email`, `password`). So each keeps to its own:
+
+- **Errors.** The registration form's errors go to their own bag, `register`
+  (`FormErrors::REGISTER`), and it comes back to `/account/register` (with the sign-in page's
+  query, e.g. `?return=/checkout`); the sign-in form's stay in the default bag. A field's message
+  shows only in its own form: `field($errors, 'email', FormErrors::REGISTER)`.
+- **The open tab** is the one whose form came back with errors, whichever address it landed on,
+  else the address's (`FormErrors::tab($errors, $tab)`; the page gets it as `$tab`). Server-side, so
+  it works without JavaScript and never flashes the wrong tab.
+- **Input kept** after an error fills only the form that was sent:
+  `FormErrors::old($errors, 'register', 'email')`. Passwords are never kept.
+- **"The two passwords don't match"** shows under Confirm password (`password_confirmation`), on
+  registering, a reset link and the profile's password form: `PasswordRules::mismatchUnderConfirmation($validator)`
+  moves the `confirmed` rule's message there.
+
+A theme copying `auth/login`, `auth/login-form` or `auth/register-form` must keep these (the
+`register` bag in the register form, `FormErrors::old()`); to only add a line above the forms (why
+checkout asks to sign in), override the empty `auth/intro` instead of copying the page.
+
 ## Signing in and registering
 
 | Page | Route | |

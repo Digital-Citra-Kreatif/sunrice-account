@@ -40,7 +40,7 @@ final class RegisterAccount
     public function handle(array $input, string $locale): ?Authenticatable
     {
         $fields = $this->fields->registration();
-        $data = Validator::make($input, [...$this->rules(), ...Fields::rules($fields)], FieldNames::messages(newPassword: true), FieldNames::all($fields))->validate();
+        $data = PasswordRules::mismatchUnderConfirmation(Validator::make($input, [...$this->rules(), ...Fields::rules($fields)], FieldNames::messages(newPassword: true), FieldNames::all($fields)))->validate();
 
         $event = new Registering([
             'name' => Input::string($data, 'name'),

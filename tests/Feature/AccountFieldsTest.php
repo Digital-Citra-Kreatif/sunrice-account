@@ -21,7 +21,7 @@ it('adds plugins\' fields to registration, validated and kept in the profile', f
     $this->get('/account/register')->assertSee('name="fields[shop_company]"', false)->assertSee('Weekly letter');
     $input = ['name' => 'Budi', 'email' => 'budi@example.com', 'password' => 'Correct-Horse-Battery-9', 'password_confirmation' => 'Correct-Horse-Battery-9'];
 
-    $this->post('/account/register', $input)->assertSessionHasErrors('fields.shop_company');
+    $this->post('/account/register', $input)->assertSessionHasErrors('fields.shop_company', null, 'register');
     $this->post('/account/register', [...$input, 'fields' => ['shop_company' => 'Kopi Ana']])->assertRedirect('/account');
 
     $profile = Account::profile(User::query()->where('email', 'budi@example.com')->firstOrFail());

@@ -7,6 +7,7 @@ namespace Sunrice\Account\Auth;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Sunrice\Account\Admin\Accounts;
 use Sunrice\Admin\Auth\PasswordPolicy;
 
@@ -45,6 +46,38 @@ final class PasswordRules
     public static function rules(?Authenticatable $for = null): array
     {
         return self::staff($for) ? PasswordPolicy::rules($for) : [new AccountPassword($for)];
+    }
+
+    /**
+     * Shows the `confirmed` rule's message ("The two passwords don't match.") under the
+     * password_confirmation field, where the typing went wrong, instead of under the password
+     * (Laravel reports it on the field that carries the rule). Call before validate(); `confirmed`
+     * must come before any rule object in the password's rules (they can add several messages).
+     */
+    public static function mismatchUnderConfirmation(ValidatorContract $validator): ValidatorContract
+    {
+        $validator->after(function (ValidatorContract $validator): void {
+            $failed = $validator->failed()['password'] ?? null;
+            if (! is_array($failed) || ! array_key_exists('Confirmed', $failed)) {
+                return;
+            }
+            $errors = $validator->errors();
+            $messages = $errors->get('password');
+            // Each rule before `confirmed` added one message, in order.
+            $mismatch = array_values($messages)[array_search('Confirmed', array_keys($failed), true)] ?? null;
+            if (! is_string($mismatch)) {
+                return;
+            }
+            $errors->forget('password');
+            foreach ($messages as $message) {
+                if ($message !== $mismatch && is_string($message)) {
+                    $errors->add('password', $message);
+                }
+            }
+            $errors->add('password_confirmation', $mismatch);
+        });
+
+        return $validator;
     }
 
     /** The shortest password of a site account: `passwords.min`, at least 8. */
