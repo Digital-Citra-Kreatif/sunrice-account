@@ -131,6 +131,6 @@ it('puts the mismatch under Confirm password on the reset and change-password fo
 it('scrolls the first invalid field with its message into the middle of the screen', function () {
     $this->from('/account/login')->post('/account/register', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'kursijatiku-1', 'password_confirmation' => 'x']);
 
-    $this->get('/account/register')->assertSee("first.focus({ preventScroll: true });", false)
+    $this->get('/account/register')->assertSee('first.focus({ preventScroll: true });', false)
         ->assertSee("scrollIntoView({ block: 'center' })", false);
 });
