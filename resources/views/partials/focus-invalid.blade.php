@@ -1,6 +1,6 @@
 {{--
     After a submit that came back with errors, moves focus to the first invalid field on screen (it
-    reads out its message), and clears a field's error colour once it is edited. Progressive: without
+    reads out its message) and scrolls it, with its message, to the middle of the screen, and clears a field's error colour once it is edited. Progressive: without
     JavaScript the messages and aria attributes are all there. Off with
     sunrice-account.errors.focus_first_invalid; publish this partial to replace it. Pushed to the
     layout's `head` stack, like the styles.
@@ -13,7 +13,12 @@
                 const focus = () => {
                     // Not when someone has already moved on (an autofocus input doesn't count).
                     const active = document.activeElement;
-                    if (first && active !== first && (! active || active === document.body || active.hasAttribute('autofocus'))) first.focus();
+                    if (first && active !== first && (! active || active === document.body || active.hasAttribute('autofocus'))) {
+                        // The field with its message in the middle of the screen: focus alone scrolls only
+                        // until the input's edge shows, leaving the message under a sticky bottom bar.
+                        first.focus({ preventScroll: true });
+                        (first.closest('.account-field') ?? first).scrollIntoView({ block: 'center' });
+                    }
                 };
                 document.addEventListener('DOMContentLoaded', () => {
                     const invalid = [...document.querySelectorAll('.account-form [aria-invalid="true"]')]

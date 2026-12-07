@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.3.5 (2026-12-07)
+
+- **The first invalid field shows with its message.** After a form came back with errors, focus
+  moved to the first invalid field but scrolled only until its top edge showed: on a phone the
+  message under it ("The two passwords don't match.") stayed under the store's bottom bar. It now
+  scrolls the field and its message to the middle of the screen (`partials/focus-invalid`).
+
 ## 0.3.4 (2026-12-07)
 
 **Upgrading**: `composer update sunrice/account`. Nothing to publish or migrate. A theme with its
