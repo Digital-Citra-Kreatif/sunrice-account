@@ -132,5 +132,5 @@ it('scrolls the first invalid field with its message into the middle of the scre
     $this->from('/account/login')->post('/account/register', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'kursijatiku-1', 'password_confirmation' => 'x']);
 
     $this->get('/account/register')->assertSee('first.focus({ preventScroll: true });', false)
-        ->assertSee("scrollIntoView({ block: 'center' })", false);
+        ->assertSee("scrollIntoView({ block: 'center', behavior: 'instant' })", false);
 });

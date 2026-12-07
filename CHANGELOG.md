@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.6 (2026-12-07)
+
+- **The first invalid field really ends up in view.** 0.3.5's scroll was smooth on sites with
+  `scroll-behavior: smooth` and the page still loading cut it short. It now scrolls at once, and
+  again once the page has loaded unless the visitor has already scrolled or typed.
+
 ## 0.3.5 (2026-12-07)
 
 - **The first invalid field shows with its message.** After a form came back with errors, focus
