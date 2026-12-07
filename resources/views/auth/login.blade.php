@@ -1,8 +1,11 @@
 {{--
     The sign-in page. While the portal has the registration form ($registration), two tabs: signing in
-    (auth.login-form) and creating an account (auth.register-form); $tab is the one open ('login' from
-    /login, 'register' from /register). The tabs are links to those two addresses, so they work without
-    JavaScript; with it they switch in place. Each form's errors show only in the tab that was open.
+    (auth.login-form) and creating an account (auth.register-form); $tab is the one open: the tab of the
+    form that came back with errors, else 'login' from /login and 'register' from /register
+    (FormErrors::tab). The tabs are links to those two addresses, so they work without JavaScript; with
+    it they switch in place. Each form shows only its own errors and input: the registration form's
+    are in their own bag (FormErrors::REGISTER). auth.intro (empty here) is a theme's place for a line
+    above the forms, so it needn't copy this page.
 --}}
 @extends(\Sunrice\Account\View\Layout::site())
 @include(\Sunrice\Account\View\Layout::view('partials.push-styles'))
@@ -22,12 +25,13 @@
             <h1 class="account-auth__title">{{ __($codes && $codeRegistration ? 'account::auth.login.title_open' : 'account::auth.login.title') }}</h1>
         @endif
         @include(\Sunrice\Account\View\Layout::view('partials.messages'))
+        @include(\Sunrice\Account\View\Layout::view('auth.intro'))
         <div id="account-panel-login" @if ($registration) role="tabpanel" aria-labelledby="account-tab-login" @endif @if ($tab !== 'login') hidden @endif>
-            @include(\Sunrice\Account\View\Layout::view('auth.login-form'), ['bag' => $tab === 'login' ? 'default' : 'other-tab', 'active' => $tab === 'login'])
+            @include(\Sunrice\Account\View\Layout::view('auth.login-form'), ['bag' => 'default', 'active' => $tab === 'login'])
         </div>
         @if ($registration)
             <div id="account-panel-register" role="tabpanel" aria-labelledby="account-tab-register" @if ($tab !== 'register') hidden @endif>
-                @include(\Sunrice\Account\View\Layout::view('auth.register-form'), ['bag' => $tab === 'register' ? 'default' : 'other-tab', 'active' => $tab === 'register'])
+                @include(\Sunrice\Account\View\Layout::view('auth.register-form'), ['active' => $tab === 'register'])
             </div>
             <script nonce="{{ cms_nonce() }}">
                 (() => {

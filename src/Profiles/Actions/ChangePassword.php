@@ -34,10 +34,10 @@ final class ChangePassword
     public function handle(Model&Authenticatable $user, array $input): void
     {
         $profile = Profile::forUser($user);
-        $data = Validator::make($input, [
+        $data = PasswordRules::mismatchUnderConfirmation(Validator::make($input, [
             'current_password' => [$profile->password_set ? 'required' : 'nullable', 'string', 'max:255'],
             'password' => ['required', 'string', 'max:255', 'confirmed', ...PasswordRules::rules($user)],
-        ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true))->validate();
+        ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true)))->validate();
         Throttle::account('password', $user->getKey());
         if ($profile->password_set && ! Hash::check(Input::string($data, 'current_password'), $user->getAuthPassword())) {
             Throttle::account('password', $user->getKey(), hit: true);

@@ -7,6 +7,7 @@ namespace Sunrice\Account\Http\Controllers\Auth;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\Actions\RegisterAccount;
 use Sunrice\Account\Auth\Actions\SendVerificationLink;
 use Sunrice\Account\Auth\SiteGuard;
@@ -15,6 +16,7 @@ use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\View\FormErrors;
 use Sunrice\Admin\Security\Captcha;
 
 /** Creating an account with the form (the sign-in page's second tab), while the portal allows it. */
@@ -32,14 +34,20 @@ final class RegisterController
     public function store(Request $request, AccountSettings $settings, RegisterAccount $register, SendVerificationLink $verification): RedirectResponse
     {
         abort_unless(AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
-        // 5 accounts an hour from one address.
-        Throttle::check('register', $request, '', 1000, 5);
-        if (! app(Captcha::class)->passes($request)) {
-            return back()->withInput($request->except('password', 'password_confirmation'))->withErrors(['captcha' => __('account::auth.captcha')]);
-        }
-        Throttle::hit('register', $request, '', 3600);
+        try {
+            // 5 accounts an hour from one address.
+            Throttle::check('register', $request, '', 1000, 5);
+            if (! app(Captcha::class)->passes($request)) {
+                throw ValidationException::withMessages(['captcha' => __('account::auth.captcha')]);
+            }
+            Throttle::hit('register', $request, '', 3600);
 
-        $user = $register->handle($request->only(['name', 'email', 'phone', 'password', 'password_confirmation', 'accepts_marketing', 'terms', 'fields']), app()->getLocale());
+            $user = $register->handle($request->only(['name', 'email', 'phone', 'password', 'password_confirmation', 'accepts_marketing', 'terms', 'fields']), app()->getLocale());
+        } catch (ValidationException $e) {
+            // Back to the registration tab, its errors in its own bag: the sign-in form beside it has
+            // the same field names, and "back" is often the sign-in address (the tabs switch in place).
+            throw $e->errorBag(FormErrors::REGISTER)->redirectTo(self::formUrl($request));
+        }
         if ($user === null) {
             return redirect()->to(AccountRoutes::url('sunrice.account.login'))->with('account.status', __('account::auth.register.check_email'));
         }
@@ -56,5 +64,20 @@ final class RegisterController
 
         // Where they were going (a checkout), else the "after signing in" page, else My Account.
         return redirect()->to(Redirects::afterSignIn($request))->with('account.status', __('account::auth.register.welcome'));
+    }
+
+    /**
+     * The registration tab's address, with the query of the sign-in page the form was sent from
+     * (`?return=/checkout`), so its links keep it.
+     */
+    private static function formUrl(Request $request): string
+    {
+        $url = AccountRoutes::url('sunrice.account.register');
+        $previous = (string) url()->previous();
+        $path = parse_url($previous, PHP_URL_PATH);
+        $query = parse_url($previous, PHP_URL_QUERY);
+        $pages = array_map(fn (string $name): mixed => parse_url(AccountRoutes::url($name), PHP_URL_PATH), ['sunrice.account.login', 'sunrice.account.register']);
+
+        return is_string($query) && $query !== '' && Redirects::onThisSite($request, $previous) && in_array($path, $pages, true) ? $url.'?'.$query : $url;
     }
 }

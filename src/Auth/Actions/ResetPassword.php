@@ -52,11 +52,11 @@ final class ResetPassword
      */
     public function handle(array $input): void
     {
-        $data = Validator::make($input, [
+        $data = PasswordRules::mismatchUnderConfirmation(Validator::make($input, [
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email', 'max:190'],
             'password' => ['required', 'string', 'max:255', 'confirmed'],
-        ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true))->validate();
+        ], FieldNames::messages(newPassword: true), FieldNames::all(newPassword: true)))->validate();
 
         // Whose password it is, by a link that works: else the same answer as a used or expired link.
         // Takes as long whether or not the address has an account.

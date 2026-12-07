@@ -55,7 +55,8 @@
             @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'password', 'bag' => 'password'])
         </label>
         <label class="account-field"><span>{{ __('account::auth.fields.password_confirmation') }}</span>
-            <input type="password" name="password_confirmation" required autocomplete="new-password">
+            <input type="password" name="password_confirmation" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'password_confirmation', 'bag' => 'password']) required autocomplete="new-password">
+            @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'password_confirmation', 'bag' => 'password'])
         </label>
         <button type="submit" class="account-button">{{ __('account::account.password.save') }}</button>
     </form>

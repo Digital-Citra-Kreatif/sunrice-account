@@ -6,19 +6,22 @@ namespace Sunrice\Account\Http\Controllers\Auth;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\ViewErrorBag;
 use Sunrice\Account\Auth\Google;
 use Sunrice\Account\Auth\LoginCodes;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\MyAccount\Fields;
 use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\View\FormErrors;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Panel;
 use Sunrice\Admin\Security\Captcha;
 
 /**
  * The sign-in page: signing in, and creating an account in a second tab while the portal has the
- * registration form. /login opens the first tab, /register the second.
+ * registration form. /login opens the first tab, /register the second; after a form came back with
+ * errors, that form's tab (FormErrors::tab).
  */
 final class AuthPage
 {
@@ -29,6 +32,9 @@ final class AuthPage
         $settings = app(AccountSettings::class);
         $captcha = app(Captcha::class);
         $registration = AuthPortal::allows('registrationForm', $portal);
+        $errors = $request->hasSession() ? $request->session()->get('errors') : null;
+        // The tab of the form that came back with errors, whichever address it came back to.
+        $tab = $registration ? FormErrors::tab($errors instanceof ViewErrorBag ? $errors : new ViewErrorBag, $tab) : 'login';
 
         return view(Layout::view('auth.login'), [
             'seoTitle' => __($tab === 'register' ? 'account::auth.register.title' : 'account::auth.login.title'),

@@ -76,9 +76,9 @@ it('validates what the settings ask for', function () {
     accountSettings(['phone' => 'required', 'termsUrl' => 'https://example.com/terms']);
 
     $this->get('/account/register')->assertSee('https://example.com/terms');
-    $this->post('/account/register', registration(['phone' => '']))->assertSessionHasErrors(['phone', 'terms']);
-    $this->post('/account/register', registration(['password_confirmation' => 'other']))->assertSessionHasErrors('password');
-    $this->post('/account/register', registration(['password' => 'short', 'password_confirmation' => 'short', 'terms' => '1']))->assertSessionHasErrors('password');
+    $this->post('/account/register', registration(['phone' => '']))->assertSessionHasErrors(['phone', 'terms'], null, 'register');
+    $this->post('/account/register', registration(['password_confirmation' => 'other']))->assertSessionHasErrors('password_confirmation', null, 'register');
+    $this->post('/account/register', registration(['password' => 'short', 'password_confirmation' => 'short', 'terms' => '1']))->assertSessionHasErrors('password', null, 'register');
 
     expect(User::query()->count())->toBe(0);
 });
@@ -91,7 +91,7 @@ it('lets listeners change the registration or refuse it', function () {
         $event->data['name'] = mb_strtoupper((string) $event->data['name']);
     });
 
-    $this->post('/account/register', registration(['email' => 'bot@spam.test']))->assertSessionHasErrors('email');
+    $this->post('/account/register', registration(['email' => 'bot@spam.test']))->assertSessionHasErrors('email', null, 'register');
     $this->post('/account/register', registration());
 
     expect(User::query()->pluck('name')->all())->toBe(['BUDI']);
@@ -112,6 +112,6 @@ it('lets one address register a few accounts an hour', function () {
         auth('account')->logout();
     }
 
-    $this->post('/account/register', registration(['email' => 'budi6@example.com']))->assertSessionHasErrors('auth');
+    $this->post('/account/register', registration(['email' => 'budi6@example.com']))->assertSessionHasErrors('auth', null, 'register');
     expect(User::query()->count())->toBe(5);
 });

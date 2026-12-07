@@ -70,7 +70,7 @@ it('puts signing in and creating an account in two tabs, opening the one of the 
 });
 
 it('shows a form\'s errors in its own tab only', function () {
-    $this->from('/account/register')->post('/account/register', ['email' => 'not-an-email'])->assertSessionHasErrors('email');
+    $this->from('/account/register')->post('/account/register', ['email' => 'not-an-email'])->assertSessionHasErrors('email', null, 'register');
 
     $html = (string) $this->get('/account/register')->getContent();
     expect(substr_count($html, 'id="account-error-email"'))->toBe(1)
@@ -97,15 +97,15 @@ it('keeps an unticked checkbox unticked after an error', function () {
 it('names the fields in messages', function () {
     $this->post('/account/register', ['name' => str_repeat('x', 121), 'email' => 'budi@example.com', 'password' => 'Correct-Horse-Battery-9', 'password_confirmation' => 'Correct-Horse-Battery-9']);
 
-    expect(session('errors')->first('name'))->toContain('Nama');
+    expect(session('errors')->getBag('register')->first('name'))->toContain('Nama');
 });
 
 it('words the common field messages kindly, in the page\'s language', function () {
     $this->post('/account/register', ['name' => '', 'email' => 'not-an-email', 'password' => 'Correct-Horse-Battery-9', 'password_confirmation' => 'x']);
 
-    expect(session('errors')->first('name'))->toBe('Masukkan nama Anda.')
-        ->and(session('errors')->first('email'))->toBe('Masukkan alamat email seperti nama@contoh.com.')
-        ->and(session('errors')->first('password'))->toBe('Kedua kata sandi tidak sama.');
+    expect(session('errors')->getBag('register')->first('name'))->toBe('Masukkan nama Anda.')
+        ->and(session('errors')->getBag('register')->first('email'))->toBe('Masukkan alamat email seperti nama@contoh.com.')
+        ->and(session('errors')->getBag('register')->first('password_confirmation'))->toBe('Kedua kata sandi tidak sama.');
 
     $this->post('/en/account/login', ['email' => '', 'password' => 'x']);
     expect(session('errors')->first('email'))->toBe('Enter your email address.');

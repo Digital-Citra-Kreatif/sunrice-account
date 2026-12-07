@@ -68,11 +68,11 @@ it('refuses a shopper password under 8 characters, or the email or name', functi
     $form = ['name' => 'Budi Santoso', 'email' => 'budi@example.com'];
 
     $this->post('/en/account/register', [...$form, 'password' => 'kursi12', 'password_confirmation' => 'kursi12'])
-        ->assertSessionHasErrors(['password' => 'Use at least 8 characters.']);
+        ->assertSessionHasErrors(['password' => 'Use at least 8 characters.'], null, 'register');
     $this->post('/en/account/register', [...$form, 'password' => 'Budi@Example.com', 'password_confirmation' => 'Budi@Example.com'])
-        ->assertSessionHasErrors(['password' => 'Don\'t use your email address or name as the password.']);
+        ->assertSessionHasErrors(['password' => 'Don\'t use your email address or name as the password.'], null, 'register');
     $this->post('/en/account/register', [...$form, 'password' => 'budi santoso', 'password_confirmation' => 'budi santoso'])
-        ->assertSessionHasErrors('password');
+        ->assertSessionHasErrors('password', null, 'register');
 
     expect(User::query()->where('email', 'budi@example.com')->exists())->toBeFalse();
 });
@@ -93,7 +93,7 @@ it('refuses a leaked password, asking only by the first 5 characters of its hash
     fakePwned('password123');
 
     $this->post('/en/account/register', ['name' => 'Budi', 'email' => 'budi@example.com', 'password' => 'password123', 'password_confirmation' => 'password123'])
-        ->assertSessionHasErrors(['password' => 'This password has appeared in a data leak. Please choose another.']);
+        ->assertSessionHasErrors(['password' => 'This password has appeared in a data leak. Please choose another.'], null, 'register');
     expect(PasswordRules::problems(SIMPLE))->toBe([]);
 
     Http::assertSent(fn (HttpRequest $request) => $request->hasHeader('Add-Padding', 'true')

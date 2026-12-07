@@ -22,6 +22,13 @@ final class FormErrors
     /** The error key of a problem with the whole form rather than one field. */
     public const string FORM = 'auth';
 
+    /**
+     * The error bag of the registration form. The sign-in page holds two forms with the same field
+     * names (email, password): the registration form's errors go to this bag, so they never show
+     * in the sign-in form (whose errors stay in the default bag), and the page opens its tab.
+     */
+    public const string REGISTER = 'register';
+
     /** The keys shown above the form, in this order. */
     public const array FORM_KEYS = [self::FORM, 'captcha'];
 
@@ -65,6 +72,37 @@ final class FormErrors
         return $from !== null && $failing >= $from
             ? ['message' => self::line('account::auth.check_fields'), 'summary' => true]
             : null;
+    }
+
+    /**
+     * The sign-in page's tab to open: the one whose form came back with errors, else `$tab` (the
+     * address's: /login or /register). A redirect back can land on either address (the tabs switch
+     * in place), so the errors, not the address, say which form was sent.
+     *
+     * @param  'login'|'register'  $tab
+     * @return 'login'|'register'
+     */
+    public static function tab(ViewErrorBag $errors, string $tab): string
+    {
+        if ($errors->getBag(self::REGISTER)->isNotEmpty()) {
+            return 'register';
+        }
+
+        return $errors->getBag('default')->isNotEmpty() ? 'login' : $tab;
+    }
+
+    /**
+     * The value a field of the sign-in page's form `$form` ('login' or 'register') had when it came
+     * back with errors: the input kept belongs to the form that was sent, so an email typed to
+     * register never fills the sign-in form, and the other way round. Never use it for passwords.
+     *
+     * @param  'login'|'register'  $form
+     */
+    public static function old(ViewErrorBag $errors, string $form, string $key, ?string $default = null): mixed
+    {
+        $sent = $errors->getBag(self::REGISTER)->isNotEmpty() ? 'register' : 'login';
+
+        return $sent === $form ? old($key, $default) : $default;
     }
 
     /** Whether the page has any error to focus. */
