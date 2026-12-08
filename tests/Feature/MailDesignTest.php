@@ -79,7 +79,9 @@ it('gives a password reset a 44px button in the accent, with the address as a fa
     expect($html)->toContain('Choose a new password</h1>')
         ->toMatch('/<td align="center" bgcolor="#6d6059"[^>]*>\s*<a class="sm-btn" href="[^"]*token-1[^"]*"[^>]*padding: ?13px 28px[^>]*line-height: ?18px[^>]*color: ?#ffffff/')
         ->toContain('If the "Choose a new password" button');
-    expect($text)->toMatch('/Choose a new password: http\S*token-1/')->not->toContain('<table');
+    expect($text)->toMatch('/Choose a new password: http\S*token-1/')->not->toContain('<table')
+        // The fallback address as plain text, not Markdown's [url](url).
+        ->toMatch('/copy this address into your browser: http\S*token-1/')->not->toContain('](');
 });
 
 it('lists a new account for staff: name, email, when, how, and a button to the account', function () {
