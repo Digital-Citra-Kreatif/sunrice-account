@@ -24,7 +24,7 @@
 {!! preg_replace('/^#{1,6}\s+/m', '', trim(strip_tags((string) $slot))) !!}
 @isset($subcopy)
 
-{!! trim(strip_tags((string) $subcopy)) !!}
+{!! \Sunrice\Account\Mail\MailPart::plain((string) $subcopy) !!}
 @endisset
 
 --

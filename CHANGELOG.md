@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.9 (2026-12-08)
+
+- **The plain-text part of emails with a button shows the fallback address as an address.** Under
+  "If the button doesn't work, copy this address", the text part read `[https://…](https://…)`
+  (Markdown); it now reads the address once.
+
 ## 0.3.8 (2026-12-08)
 
 **Upgrading**: `composer update sunrice/account`. Nothing to publish or migrate. Replacement views in
