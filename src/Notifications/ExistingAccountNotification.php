@@ -28,4 +28,9 @@ final class ExistingAccountNotification extends AccountEmail
             ->line($this->text('forgot', ['url' => AccountRoutes::url('sunrice.account.password.request', [], $this->lang)]))
             ->line($this->text('ignore'));
     }
+
+    protected function view(mixed $notifiable): array
+    {
+        return ['heading' => $this->text('heading')];
+    }
 }

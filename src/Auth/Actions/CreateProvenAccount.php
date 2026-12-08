@@ -34,7 +34,8 @@ final class CreateProvenAccount
     /**
      * @throws ValidationException when a listener of `Registering` refuses the account
      */
-    public function handle(string $email, ?string $name, string $locale): Model&Authenticatable
+    /** @param  string  $via  how the address was proven: `code` or `google` (Registered::$via) */
+    public function handle(string $email, ?string $name, string $locale, string $via = 'code'): Model&Authenticatable
     {
         $email = Users::normalizeEmail($email);
         $name = trim((string) $name);
@@ -66,7 +67,7 @@ final class CreateProvenAccount
         // Verified before it is announced: the welcome email goes out once, for the verification.
         $this->verify->handle($user, $locale);
         event(new LaravelRegistered($user));
-        event(new Registered($user, $profile, $values, $locale));
+        event(new Registered($user, $profile, $values, $locale, $via));
 
         return $user;
     }

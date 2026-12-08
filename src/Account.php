@@ -15,6 +15,7 @@ use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Emails\EmailSettings;
 use Sunrice\Account\Http\Controllers\Auth\Redirects;
+use Sunrice\Account\Mail\MailFrames;
 use Sunrice\Account\MyAccount\Dashboard;
 use Sunrice\Account\MyAccount\Fields;
 use Sunrice\Account\MyAccount\Navigation;
@@ -64,6 +65,16 @@ final class Account
     public function emails(): Emails
     {
         return app(Emails::class);
+    }
+
+    /**
+     * The emails' frame: the brand, accent and footer every email shows
+     * (`->frame($lang)`), changed by plugins with `->extend()`, and the
+     * admin page staff emails link an account to (`->accountUrlUsing()`).
+     */
+    public function mail(): MailFrames
+    {
+        return app(MailFrames::class);
     }
 
     /** An email's settings: whether it's on, its subjects, its staff recipients. */

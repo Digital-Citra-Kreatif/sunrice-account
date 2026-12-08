@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static string|null settingsOwner()
  * @method static \Sunrice\Account\Emails\Emails emails()
  * @method static \Sunrice\Account\Emails\EmailSettings emailSettings()
+ * @method static \Sunrice\Account\Mail\MailFrames mail()
  * @method static string guard()
  * @method static \Illuminate\Contracts\Auth\Authenticatable|null user()
  * @method static list<string> roles(\Illuminate\Contracts\Auth\Authenticatable $user)

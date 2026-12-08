@@ -37,4 +37,9 @@ final class VerifyEmailNotification extends AccountEmail
             ->action($this->text('action'), Verification::url($notifiable, $this->lang, $this->return, $this->portal ?? null))
             ->line($this->text('ignore'));
     }
+
+    protected function view(mixed $notifiable): array
+    {
+        return ['heading' => $this->text('heading')];
+    }
 }

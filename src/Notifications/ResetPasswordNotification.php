@@ -37,4 +37,9 @@ final class ResetPasswordNotification extends AccountEmail
             ->line($this->text('expires', ['minutes' => is_numeric($minutes) ? (int) $minutes : 60]))
             ->line($this->text('ignore'));
     }
+
+    protected function view(mixed $notifiable): array
+    {
+        return ['heading' => $this->text('heading')];
+    }
 }

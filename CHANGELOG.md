@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## 0.3.8 (2026-12-08)
+
+**Upgrading**: `composer update sunrice/account`. Nothing to publish or migrate. Replacement views in
+`resources/views/vendor/account/emails/` keep working with their own layout.
+
+- **A proper email design, shared with plugins.** The account emails were Laravel's stock layout: a
+  narrow card that sat off-centre in Gmail's wide view, the site name as plain text, plain lines,
+  and the site name again as a signature. They now use one frame, `<x-sunrice-mail::layout>`: a
+  centred 600px card (fluid on phones, a fixed table for Outlook) with the accent as a thin top
+  bar, the logo or name, a heading, the content and a footer ("© 2026 Site · address", contacts,
+  Website and My account links), a hidden preview line, light/dark mode and a clean text part.
+  Components for any email: `button` (bulletproof, 44px), `code` (large monospace panel),
+  `details` (label / value rows), `panel`, `divider`, `muted`. See
+  [The email frame](docs/index.md#the-email-frame).
+- **`Account::mail()`** (`MailFrames`): `frame($lang)` is what the frame shows (`MailFrame`: name,
+  logo, accent, footer lines and links, time zone); plugins change it with `extend()` and send staff
+  emails' account buttons to their own page with `accountUrlUsing()`. Commerce gives the store's
+  logo, brand color, address and contacts this way.
+- **Each email reads better.** Headings ("Your sign-in code", "Choose a new password", "Verify your
+  email address", "You already have an account"); the sign-in code in a large panel with how long
+  it works under it; "if you didn't ask" lines in small grey text; no signature line.
+- **Staff emails list the details.** New account: heading "New customer account", then Name,
+  Email, Signed up (in the site's or store's time zone) and How (registration form, sign-in code
+  or Google), and a **View customer** button. Deletion request: Name, Email, Asked, and **Open the
+  account**. `Registered` has `via` (`form`, `code`, `google`); `CreateProvenAccount::handle()`
+  takes it.
+- Indonesian and English lines for all of the above.
+
 ## 0.3.7 (2026-12-08)
 
 **Upgrading**: `composer update sunrice/account`. Nothing to publish or migrate; the new setting is

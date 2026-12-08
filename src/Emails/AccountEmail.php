@@ -8,14 +8,16 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Carbon;
 use LogicException;
+use Sunrice\Account\Mail\MailFrames;
 use Sunrice\Admin\Panel;
 
 /**
  * The base of every account email: queued, in one language, sent while
  * its switch is on (Settings → Accounts → Emails; locked ones always),
  * with its subject from the settings for that language or its default
- * text, and the site's brand. An app replaces an email's body with
+ * text, in the shared frame (Account::mail(): the brand, accent and footer). An app replaces an email's body with
  * resources/views/vendor/account/emails/{key}.blade.php (a markdown mail view;
  * it gets `$lang`, `$site` and what the email passes as data).
  *
@@ -57,10 +59,27 @@ abstract class AccountEmail extends Notification implements ShouldQueue
         $data = ['site' => self::site(), ...$this->data($notifiable)];
         $mail = $this->build((new MailMessage)->subject($this->subject($data)), $notifiable);
         $replacement = 'account::emails.'.static::key();
+        $frame = app(MailFrames::class)->frame($this->lang);
 
-        return view()->exists($replacement)
-            ? $mail->markdown($replacement, [...$data, 'lang' => $this->lang])
-            : $mail->markdown('account::mail.notification', ['lang' => $this->lang]);
+        if (view()->exists($replacement)) {
+            return $mail->markdown($replacement, [...$data, 'lang' => $this->lang, 'mailFrame' => $frame]);
+        }
+
+        return $mail->markdown('account::mail.notification', [...$this->view($notifiable), 'lang' => $this->lang, 'mailFrame' => $frame])
+            ->theme('account::mail.theme');
+    }
+
+    /**
+     * What the default body shows besides the lines and the button: `heading`
+     * (the title; default the greeting), `preheader` (the inbox preview; default
+     * the first line), `code` (a code in a panel, after the first line, with
+     * `codeLabel`), `details` (label => value rows, after the first line).
+     *
+     * @return array<string, mixed>
+     */
+    protected function view(mixed $notifiable): array
+    {
+        return [];
     }
 
     /**
@@ -82,6 +101,15 @@ abstract class AccountEmail extends Notification implements ShouldQueue
     public static function plain(string $text): string
     {
         return (string) preg_replace('/([\\\\`*_{}\[\]()#+\-.!|<>~])/', '\\\\$1', $text);
+    }
+
+    /** A moment (ISO 8601; null: now) as people read it: "8 December 2026, 14:05", in the frame's time zone (a store's) and the language. */
+    public static function when(?string $at, string $lang): string
+    {
+        $moment = ($at !== null && $at !== '' ? Carbon::parse($at) : Carbon::now())->setTimezone(app(MailFrames::class)->frame($lang)->zone());
+        $moment->locale($lang);
+
+        return $moment->translatedFormat('j F Y, H:i');
     }
 
     /** The site's name, as the emails show it (the panel's mail brand). */

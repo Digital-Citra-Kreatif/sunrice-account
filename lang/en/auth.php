@@ -48,6 +48,7 @@ return [
         'taken_reset' => 'reset your password',
         'existing' => [
             'subject' => 'Your account on :site',
+            'heading' => 'You already have an account',
             'intro' => 'Someone tried to create an account with this email address, which already has one.',
             'action' => 'Sign in',
             'forgot' => 'Forgot your password? Choose a new one: :url',
@@ -67,6 +68,7 @@ return [
         'new_link' => 'Ask for a new link',
         'mail' => [
             'subject' => 'Choose a new password for :site',
+            'heading' => 'Choose a new password',
             'intro' => 'You asked to choose a new password for your account.',
             'action' => 'Choose a new password',
             'expires' => 'The link works for :minutes minutes.',
@@ -85,6 +87,7 @@ return [
         'invalid' => 'This link has expired or was already used. Ask for a new one below.',
         'mail' => [
             'subject' => 'Verify your email address for :site',
+            'heading' => 'Verify your email address',
             'intro' => 'Click the button below to verify your email address and open your account.',
             'action' => 'Verify my email',
             'ignore' => 'If you didn\'t create an account, you can ignore this email.',
@@ -102,6 +105,7 @@ return [
         'incorrect' => 'This code doesn\'t work. Check it, or ask for a new one: a code works once, for a few minutes, in the browser that asked for it.',
         'mail' => [
             'subject' => 'Your sign-in code for :site: :code',
+            'heading' => 'Your sign-in code',
             'intro' => 'Here is your code to sign in:',
             'expires' => 'It works for :minutes minutes, once.',
             'ignore' => 'If you didn\'t ask for it, you can ignore this email.',

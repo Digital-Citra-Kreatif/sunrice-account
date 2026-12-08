@@ -45,7 +45,7 @@ final class SignInWithGoogle
             if (! $allowCreation || $email === '' || ! $verified) {
                 return 'no_account';
             }
-            $user = $this->create->handle($email, (string) $google->getName(), $locale);
+            $user = $this->create->handle($email, (string) $google->getName(), $locale, 'google');
         }
         if (SiteGuard::refusesStaff($user)) {
             return 'staff';
