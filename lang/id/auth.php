@@ -41,6 +41,10 @@ return [
         'submit' => 'Buat akun',
         'welcome' => 'Selamat datang! Akun Anda sudah siap.',
         'check_email' => 'Periksa email Anda untuk melanjutkan.',
+        'taken' => 'Email ini sudah punya akun. Masuk atau atur ulang kata sandi.',
+        'taken_line' => 'Email ini sudah punya akun. :sign_in atau :reset.',
+        'taken_sign_in' => 'Masuk',
+        'taken_reset' => 'atur ulang kata sandi',
         'existing' => [
             'subject' => 'Akun Anda di :site',
             'intro' => 'Seseorang mencoba membuat akun dengan alamat email ini, yang sudah memiliki akun.',

@@ -1,0 +1,4 @@
+{
+    "Tell people when an email already has an account": "Beri tahu jika email sudah punya akun",
+    "Registering with it shows \"This email already has an account\" with links to sign in and reset the password. Off: the owner of the email is emailed instead and the form says to check the email, so no one can find out who has an account here.": "Mendaftar dengan email itu menampilkan \"Email ini sudah punya akun\" dengan tautan untuk masuk dan mengatur ulang kata sandi. Nonaktif: pemilik email dikirimi email dan formulir hanya meminta memeriksa email, sehingga tidak ada yang bisa mengetahui siapa yang punya akun di sini."
+}

@@ -72,6 +72,13 @@ final class AccountSettings extends Settings
     /** Visitors can create an account. */
     public bool $registration = true;
 
+    /**
+     * Registering with an email that already has an account says so (with Sign in and reset
+     * password links) instead of emailing its owner and answering "check your email". Off by
+     * default: on, anyone can find out whether an email has an account here.
+     */
+    public bool $revealExistingEmail = false;
+
     /** New accounts confirm their email address before they can sign in. */
     public bool $verifyEmail = true;
 
@@ -225,6 +232,8 @@ final class AccountSettings extends Settings
     {
         return Section::make('General')->columns(2)->schema([
             Toggle::make('registration')->label('Visitors can create an account')->span(2),
+            Toggle::make('revealExistingEmail')->label('Tell people when an email already has an account')->span(2)->showWhen('registration')
+                ->help('Registering with it shows "This email already has an account" with links to sign in and reset the password. Off: the owner of the email is emailed instead and the form says to check the email, so no one can find out who has an account here.'),
             Toggle::make('verifyEmail')->label('New accounts confirm their email address')->span(2)
                 ->help('They can sign in once they have opened the link emailed to them. Signing in with an emailed code or with Google proves the address too.'),
             CheckboxList::make('defaultRoles')->label('Roles of new accounts')->span(2)

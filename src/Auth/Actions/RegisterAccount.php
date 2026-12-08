@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\PasswordRules;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Events\Registered;
@@ -26,7 +27,9 @@ use Sunrice\Account\Support\Input;
  * users table), its default roles and its profile. An email that already
  * has an account creates nothing: its owner is told by email instead, and
  * the visitor gets the same answer, so the form never reveals who has an
- * account. The password follows a site account's rules (PasswordRules):
+ * account. With `revealExistingEmail` on, the form says so instead (a
+ * validation error on `email`, `account::auth.register.taken`) and no
+ * email is sent. The password follows a site account's rules (PasswordRules):
  * 8+ characters, not the email or name, not leaked.
  */
 final class RegisterAccount
@@ -36,6 +39,9 @@ final class RegisterAccount
     /**
      * @param  array<array-key, mixed>  $input
      * @return Authenticatable|null the new account, or null when the email already had one
+     *
+     * @throws ValidationException when the input is invalid, or the email has an account while
+     *                             revealExistingEmail is on
      */
     public function handle(array $input, string $locale): ?Authenticatable
     {
@@ -55,6 +61,9 @@ final class RegisterAccount
 
         $existing = Users::findByEmail($email);
         if ($existing !== null) {
+            if ($this->settings->revealExistingEmail) {
+                throw ValidationException::withMessages(['email' => __('account::auth.register.taken')]);
+            }
             Notification::send($existing, new ExistingAccountNotification($locale));
 
             return null;

@@ -105,6 +105,15 @@ final class FormErrors
         return $sent === $form ? old($key, $default) : $default;
     }
 
+    /**
+     * Whether the registration came back because its email already has an account
+     * (`revealExistingEmail`): the form then shows partials.email-taken, with its links, under the email.
+     */
+    public static function emailTaken(ViewErrorBag $errors): bool
+    {
+        return $errors->getBag(self::REGISTER)->first('email') === self::line('account::auth.register.taken');
+    }
+
     /** Whether the page has any error to focus. */
     public static function any(ViewErrorBag $errors): bool
     {

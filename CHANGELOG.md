@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 0.3.7 (2026-12-08)
+
+**Upgrading**: `composer update sunrice/account`. Nothing to publish or migrate; the new setting is
+off, so nothing changes until it's switched on. A theme with its own copy of `auth/register-form`
+should take the package's new version to show the links.
+
+- **Optionally say that an email already has an account.** New setting **Tell people when an email
+  already has an account** (`revealExistingEmail`, Settings → Accounts, off by default). On,
+  registering with a taken email (any case, spaces trimmed) comes back to the Register tab with
+  "This email already has an account. Sign in or reset your password." under the email, both real
+  links: Sign in opens the Sign in tab with the email filled in (keeping `?return=`), reset your
+  password the forgot-password page with it. Nothing is created and no email is sent. Off, the
+  owner is emailed and the visitor told to check their email, as before, so no one can find out who
+  has an account. Taken-email tries count toward the registration limit (5 an hour per IP). See
+  [An email that already has an account](docs/index.md#an-email-that-already-has-an-account).
+- **`?email=` fills in the sign-in and forgot-password forms** when it's a valid address
+  (`PrefilledEmail::from($request)`).
+- The admin's words of the new setting are in Indonesian (`lang/id.json`, loaded as JSON translations).
+
 ## 0.3.6 (2026-12-07)
 
 - **The first invalid field really ends up in view.** 0.3.5's scroll was smooth on sites with

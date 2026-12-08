@@ -41,6 +41,11 @@ return [
         'submit' => 'Create account',
         'welcome' => 'Welcome! Your account is ready.',
         'check_email' => 'Check your email to continue.',
+        // revealExistingEmail: the email field's message; the form shows taken_line, with links.
+        'taken' => 'This email already has an account. Sign in or reset your password.',
+        'taken_line' => 'This email already has an account. :sign_in or :reset.',
+        'taken_sign_in' => 'Sign in',
+        'taken_reset' => 'reset your password',
         'existing' => [
             'subject' => 'Your account on :site',
             'intro' => 'Someone tried to create an account with this email address, which already has one.',
