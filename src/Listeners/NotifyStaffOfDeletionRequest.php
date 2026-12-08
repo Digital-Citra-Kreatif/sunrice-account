@@ -20,6 +20,7 @@ final class NotifyStaffOfDeletionRequest
     {
         $name = $event->user instanceof Model ? $event->user->getAttribute('name') : null;
         $email = $event->user instanceof Model ? $event->user->getAttribute('email') : null;
-        $this->settings->notifyStaff(Emails::STAFF_DELETION, new DeletionRequestNotification(is_string($name) ? $name : '', is_string($email) ? $email : '', Locales::default()));
+        $this->settings->notifyStaff(Emails::STAFF_DELETION, new DeletionRequestNotification(is_string($name) ? $name : '', is_string($email) ? $email : '', Locales::default(),
+            is_numeric($id = $event->user->getAuthIdentifier()) ? (int) $id : null, now()->toIso8601String()));
     }
 }

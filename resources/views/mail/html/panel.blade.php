@@ -1,0 +1,2 @@
+{{-- The HTML of x-sunrice-mail::panel. $html: the slot as HTML (its paragraphs become divs, out of reach of the theme's p rule). --}}
+<div class="sm-panel sm-text" style="margin:4px 0 20px;padding:16px 18px 8px;background-color:#f6f5f2;border:1px solid #ebe9e4;border-radius:8px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:15px;line-height:22px;color:#2b2b2b;">{!! str_replace(['<p>', '</p>'], ['<div class="sm-text" style="margin:0 0 8px;">', '</div>'], (string) $html) !!}</div>

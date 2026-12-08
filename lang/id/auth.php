@@ -47,6 +47,7 @@ return [
         'taken_reset' => 'atur ulang kata sandi',
         'existing' => [
             'subject' => 'Akun Anda di :site',
+            'heading' => 'Anda sudah punya akun',
             'intro' => 'Seseorang mencoba membuat akun dengan alamat email ini, yang sudah memiliki akun.',
             'action' => 'Masuk',
             'forgot' => 'Lupa kata sandi? Pilih yang baru: :url',
@@ -66,6 +67,7 @@ return [
         'new_link' => 'Minta tautan baru',
         'mail' => [
             'subject' => 'Pilih kata sandi baru untuk :site',
+            'heading' => 'Pilih kata sandi baru',
             'intro' => 'Anda meminta untuk memilih kata sandi baru untuk akun Anda.',
             'action' => 'Pilih kata sandi baru',
             'expires' => 'Tautan ini berlaku :minutes menit.',
@@ -84,6 +86,7 @@ return [
         'invalid' => 'Tautan ini sudah kedaluwarsa atau sudah dipakai. Minta tautan baru di bawah.',
         'mail' => [
             'subject' => 'Verifikasi alamat email Anda untuk :site',
+            'heading' => 'Verifikasi alamat email Anda',
             'intro' => 'Klik tombol di bawah untuk memverifikasi alamat email Anda dan membuka akun Anda.',
             'action' => 'Verifikasi email saya',
             'ignore' => 'Jika Anda tidak membuat akun, abaikan email ini.',
@@ -101,6 +104,7 @@ return [
         'incorrect' => 'Kode ini tidak berlaku. Periksa lagi, atau minta kode baru: kode hanya berlaku sekali, selama beberapa menit, di browser yang memintanya.',
         'mail' => [
             'subject' => 'Kode masuk Anda untuk :site: :code',
+            'heading' => 'Kode masuk Anda',
             'intro' => 'Ini kode Anda untuk masuk:',
             'expires' => 'Berlaku :minutes menit, sekali pakai.',
             'ignore' => 'Jika Anda tidak memintanya, abaikan email ini.',

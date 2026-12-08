@@ -28,10 +28,17 @@ final class LoginCodeNotification extends AccountEmail
 
     protected function build(MailMessage $mail, mixed $notifiable): MailMessage
     {
-        return $mail
-            ->line($this->text('intro'))
-            ->line('**'.$this->code.'**')
-            ->line($this->text('expires', ['minutes' => $this->minutes]))
-            ->line($this->text('ignore'));
+        return $mail->line($this->text('intro'));
+    }
+
+    /** The code in a panel, how long it works under it, and "if you didn't ask" in small print. */
+    protected function view(mixed $notifiable): array
+    {
+        return [
+            'heading' => $this->text('heading'),
+            'code' => $this->code,
+            'codeNote' => $this->text('expires', ['minutes' => $this->minutes]),
+            'notes' => [$this->text('ignore')],
+        ];
     }
 }

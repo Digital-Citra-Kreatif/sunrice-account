@@ -745,8 +745,12 @@ Event::listen(Registering::class, function (Registering $event) {
 | `account_staff_deletion` (`STAFF_DELETION`) | staff | an account asked to be deleted | yes |
 
 Every email is queued and sent in one language: the account's emails in the language of the page
-it came from, staff emails in the site's main language. They show the site's mail brand
-(`Panel::mailBrand()`: Settings → Branding's logo or name).
+it came from, staff emails in the site's main language. They are drawn in the shared email frame
+(see [The email frame](#the-email-frame)): the site's logo or name, a heading, the text, a sign-in
+code in a large panel, the button, and a footer. Staff emails list the details as rows (the new
+account's name, email, when it signed up and how: the registration form, a sign-in code or Google)
+with a button to the account in the admin. There is no signature line under the text: the frame
+shows the site.
 
 Settings → Accounts → Emails sets them up (`AccountSettings::EMAILS` names each email's settings):
 
@@ -762,6 +766,51 @@ Settings → Accounts → Emails sets them up (`AccountSettings::EMAILS` names e
 
 To change an email's body, add `resources/views/vendor/account/emails/{key}.blade.php`, a markdown mail
 view (`<x-mail::message>`). It gets `$lang`, `$site` and the email's data (`$name`, `$url`…).
+
+### The email frame
+
+Every account email, and the emails of plugins that use it (commerce's store, staff and marketing
+emails), is drawn by the same Blade components, so they look alike:
+
+| Component | |
+| --- | --- |
+| `<x-sunrice-mail::layout>` | The page: a light background, a centred 600px white card (fluid on phones; a fixed 600px table for Outlook) with the accent as a thin bar on top, the logo (else the name), the Markdown slot, then the footer: "© year Name · first line", the other lines, the links, and, with `unsubscribe=`, the unsubscribe link. Props `frame`, `lang`, `preheader` (the inbox preview line), `unsubscribe`, `unsubscribe-label`; slots `subcopy` (small print in the card) and `note` (a footer line) |
+| `<x-sunrice-mail::button url="…">` | The main action: a table cell in the accent with a padded link (44px tall, full width on phones). Label in white, or ink on a light accent |
+| `<x-sunrice-mail::code label="…" note="…">` | A code to type or copy, large, spaced and monospace, in a panel |
+| `<x-sunrice-mail::details :rows="[label => value]">` | Label / value rows (empty values are left out) |
+| `<x-sunrice-mail::panel>` | A callout on a tinted background; its slot is Markdown |
+| `<x-sunrice-mail::divider />`, `<x-sunrice-mail::muted>` | A thin line; small grey text |
+
+Put each component on a line of its own with a blank line after it (inside Markdown, an HTML
+block ends at a blank line). In the plain-text part each writes plain lines ("Label: url",
+"Name: Rina", the code), so the text version stays readable. Headings, paragraphs, lists, links,
+quotes and tables written in Markdown are styled by the theme `account::mail.theme`; pass it with
+`->theme('account::mail.theme')` (AccountEmail does). Dark mode (`prefers-color-scheme`, where the
+client supports it) darkens the page and card, keeps text readable, turns a near-black accent's
+buttons light and puts a white pad behind the logo so a transparent logo stays visible.
+
+`Account::mail()->frame($lang)` gives what the frame shows (`MailFrame`: `name`, `url`, `logo` with
+its size, `color`, footer `lines` and `links`, `timezone`): by default the panel's mail brand
+(`Panel::mailBrand()`), the ink color, and Website / My account links. A plugin changes it in its
+service provider:
+
+```php
+use Sunrice\Account\Facades\Account;
+use Sunrice\Account\Mail\MailFrame;
+
+Account::mail()->extend(fn (MailFrame $frame, string $lang): MailFrame => $frame->with(
+    color: '#6d6059',
+    lines: ['Jl. Juanda 108, Bandung 40135', 'WhatsApp +62 812 0000 0000 · hello@shop.test'],
+));
+// Where staff emails about an account lead (default: Administration → Accounts → the account).
+Account::mail()->accountUrlUsing(fn (int $userId): ?string => route('shop.admin.customers.for-user', $userId));
+```
+
+An email body of your own (a replacement view, or `AccountEmail::view()`'s `heading`, `code`,
+`codeNote`, `details`, `notes`, `preheader` for the default one) can use the same components. A
+replacement view written for Laravel's `<x-mail::message>` keeps working as before, with Laravel's
+look. To restyle one component for a site, copy it to
+`resources/views/vendor/account/mail/components/`.
 
 ### Your plugin's emails
 

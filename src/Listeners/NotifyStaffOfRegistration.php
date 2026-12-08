@@ -23,7 +23,9 @@ final class NotifyStaffOfRegistration
 
     public function handle(Registered $event): void
     {
-        $notification = new NewRegistrationNotification(Input::string($event->data, 'name'), Input::string($event->data, 'email'), Locales::default());
+        $id = $event->user->getAuthIdentifier();
+        $notification = new NewRegistrationNotification(Input::string($event->data, 'name'), Input::string($event->data, 'email'), Locales::default(),
+            is_numeric($id) ? (int) $id : null, $event->via, now()->toIso8601String());
 
         $this->settings->notifyStaff(Emails::STAFF_REGISTRATION, $notification);
     }

@@ -96,7 +96,7 @@ final class RegisterAccount
         });
 
         event(new LaravelRegistered($user));
-        event(new Registered($user, $profile, $values, $locale));
+        event(new Registered($user, $profile, $values, $locale, 'form'));
 
         return $user;
     }

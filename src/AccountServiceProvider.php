@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Account;
 
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -51,6 +52,7 @@ final class AccountServiceProvider extends PackageServiceProvider
         $this->app->singleton(Account::class);
         $this->app->singleton(AccountRoutes::class);
         $this->app->singleton(Emails::class);
+        $this->app->singleton(Mail\MailFrames::class);
         $this->app->singleton(MyAccount\Navigation::class);
         $this->app->singleton(MyAccount\Dashboard::class);
         $this->app->singleton(MyAccount\Fields::class);
@@ -65,6 +67,9 @@ final class AccountServiceProvider extends PackageServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'account');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'account');
+        // The emails' layout and blocks (<x-sunrice-mail::layout>, ::button, ::code, ::details, ::panel, ::divider, ::muted),
+        // shared with plugins' emails; a site overrides one in resources/views/vendor/account/mail/components.
+        Blade::anonymousComponentNamespace('account::mail.components', 'sunrice-mail');
         // The admin's words in other languages (lang/{code}.json, English text as keys), as Sunrice Admin's.
         $this->loadJsonTranslationsFrom(__DIR__.'/../lang');
         $this->publishes([__DIR__.'/../resources/views' => resource_path('views/vendor/account')], 'sunrice-account-views');
