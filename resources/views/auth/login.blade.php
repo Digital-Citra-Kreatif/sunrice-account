@@ -46,6 +46,19 @@
                         history.replaceState(history.state, '', tab.href);
                         if (focus) tab.focus();
                     };
+                    // "Sign in" under "This email already has an account": the sign-in tab, its email filled in already.
+                    for (const link of document.querySelectorAll('[data-account-open-tab]')) {
+                        link.addEventListener('click', (event) => {
+                            const tab = tabs.find((each) => each.id === 'account-tab-' + link.dataset.accountOpenTab);
+                            if (! tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            open(tab, false);
+                            const panel = document.getElementById(tab.getAttribute('aria-controls'));
+                            const field = panel.querySelector('input[name="email"]');
+                            if (field && ! field.value) field.value = new URL(link.href).searchParams.get('email') || '';
+                            (panel.querySelector(field && field.value ? 'input[type="password"]' : 'input[name="email"]') || tab).focus();
+                        });
+                    }
                     tabs.forEach((tab, i) => {
                         tab.addEventListener('click', (event) => {
                             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

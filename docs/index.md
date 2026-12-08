@@ -84,6 +84,7 @@ Account::settings()->fill(['verifyEmail' => false])->save();
 | Setting | Default | |
 | --- | --- | --- |
 | `registration` | `true` | Visitors can create an account |
+| `revealExistingEmail` | `false` | Registering with an email that has an account says so, with Sign in and reset links, instead of emailing its owner: see [An email that already has an account](#an-email-that-already-has-an-account) |
 | `verifyEmail` | `true` | New accounts confirm their email before signing in |
 | `defaultRoles` | `['member']` | Roles new accounts get: only roles without permissions, never super admins or administrators |
 | `path` | `''` | The account address prefix, over `paths.prefix`. Saving a new one clears the route cache |
@@ -431,7 +432,46 @@ What protects them:
   accounts that open the admin are sent to the admin's sign-in, which has its own protections.
 - Nothing tells a visitor whether an email has an account: every sign-in refusal reads the same,
   reset requests always get the same answer, and a registration with an email that has an account
-  creates nothing and emails its owner instead.
+  creates nothing and emails its owner instead — unless the site chooses to say so
+  (`revealExistingEmail`, below).
+
+### An email that already has an account
+
+By default, registering with an email that already has an account creates nothing, emails the
+address's owner ("Someone tried to create an account with this email…", with sign-in and reset
+links) and tells the visitor "Check your email to continue.", the same answer a new account gets
+while emails are verified. No one can use the form to find out who has an account. But a shopper
+who forgot they had one is left waiting for an email instead of signing in.
+
+**Settings → Accounts → Tell people when an email already has an account** (`revealExistingEmail`)
+says it directly instead: the form comes back to the Register tab with, under the email,
+
+> This email already has an account. **Sign in** or **reset your password**.
+
+(Indonesian: "Email ini sudah punya akun. **Masuk** atau **atur ulang kata sandi**."). Nothing is
+created and no email is sent. The email is matched trimmed and in any case. The name and email stay
+filled in, the passwords don't. "Sign in" opens the Sign in tab with the email filled in (in place
+with JavaScript, else `/account/login?email=…`, keeping `?return=/checkout`); "reset your password"
+opens `/account/forgot-password?email=…`. Both pages fill in a valid `?email=` (`PrefilledEmail::from($request)`).
+
+```php
+Account::settings()->fill(['revealExistingEmail' => true])->save();
+```
+
+**The trade-off:** with it on, anyone can check whether an address has an account on the site (a
+shop's customer list, someone's membership of a sensitive site). Registration stays limited to 5
+tries an hour from one IP address, and tries with a taken email count, so checking many addresses
+is slow, but not impossible from many addresses. Leave it off where who has an account is private;
+turn it on where it isn't and a smoother sign-in matters more (most shops).
+
+The message's links are drawn by `partials/email-taken` (in place of `partials/field-error`;
+`FormErrors::emailTaken($errors)` says when); its words are `auth.register.taken_line`,
+`taken_sign_in` and `taken_reset`, and the plain message (`auth.register.taken`) is what the
+`register` bag holds. A theme with its own `auth/register-form` should take the package's new one.
+
+Other ways in reveal nothing either way: sign-in with an emailed code creates the account of a new
+address on first use (`registrationByCode`) and answers every address the same, and Google signs in
+the account it finds.
 
 New accounts get the default roles (`defaultRoles`) and a profile with their phone,
 language and marketing consent.
@@ -627,7 +667,7 @@ not signed in by it.
   take as long), the code check (every failure reads the same) or the forms that email. Changing
   the profile's address to one that's taken says so only after the current password is right, at
   most 5 wrong tries in 10 minutes. With verification off, registration still signs a new address
-  in at once and answers "check your email" for a taken one.
+  in at once and answers "check your email" for a taken one, unless `revealExistingEmail` is on.
 - **Limits:** 20 wrong passwords an hour for one email from any IP, 5 sign-in codes an hour to one
   email, 5 wrong current passwords in 10 minutes on the profile page, besides the per-IP ones.
 - **Double taps and parallel requests** (see [Double taps and parallel requests](#double-taps-and-parallel-requests)).

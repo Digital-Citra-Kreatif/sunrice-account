@@ -11,15 +11,18 @@ use Sunrice\Account\Auth\Actions\SendPasswordResetLink;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\View\Layout;
+use Sunrice\Account\View\PrefilledEmail;
 use Sunrice\Admin\Security\Captcha;
 
 /** Asking for a password reset link. */
 final class ForgotPasswordController
 {
-    public function show(): View
+    public function show(Request $request): View
     {
         return view(Layout::view('auth.forgot-password'), [
             'seoTitle' => __('account::auth.reset.title'),
+            // ?email=: from "reset your password" under "This email already has an account".
+            'email' => PrefilledEmail::from($request),
             'captcha' => app(Captcha::class)->widget(app()->getLocale()),
         ]);
     }

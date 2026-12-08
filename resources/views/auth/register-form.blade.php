@@ -4,6 +4,7 @@
     checkbox), $termsUrl (a terms page to agree to, or ''), $fields (plugins' fields), $registerCaptcha
     (the widget, empty when off). Its errors are in their own bag (FormErrors::REGISTER), and the
     input kept after an error is read with FormErrors::old(), so nothing of the sign-in form shows here.
+    An email that already has an account (setting revealExistingEmail) shows partials.email-taken.
 --}}
 @php($bag = \Sunrice\Account\View\FormErrors::REGISTER)
 @if ($googleRegistration)
@@ -18,7 +19,11 @@
     </label>
     <label class="account-field"><span>{{ __('account::auth.fields.email') }}</span>
         <input type="email" name="email" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'email']) value="{{ \Sunrice\Account\View\FormErrors::old($errors, 'register', 'email') }}" required maxlength="190" autocomplete="email">
-        @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'email'])
+        @if (\Sunrice\Account\View\FormErrors::emailTaken($errors))
+            @include(\Sunrice\Account\View\Layout::view('partials.email-taken'), ['email' => (string) \Sunrice\Account\View\FormErrors::old($errors, 'register', 'email', '')])
+        @else
+            @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'email'])
+        @endif
     </label>
     @if ($phone !== 'off')
         <label class="account-field"><span>{{ __('account::auth.fields.phone') }}</span>

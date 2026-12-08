@@ -65,6 +65,8 @@ final class AccountServiceProvider extends PackageServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'account');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'account');
+        // The admin's words in other languages (lang/{code}.json, English text as keys), as Sunrice Admin's.
+        $this->loadJsonTranslationsFrom(__DIR__.'/../lang');
         $this->publishes([__DIR__.'/../resources/views' => resource_path('views/vendor/account')], 'sunrice-account-views');
         $this->publishes([__DIR__.'/../lang' => lang_path('vendor/account')], 'sunrice-account-translations');
 

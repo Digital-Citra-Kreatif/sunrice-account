@@ -56,6 +56,7 @@
     .account-field > .account-field__error { margin-top: calc(var(--account-error-gap) - var(--account-label-gap)); }
     .account-form > .account-field__error { margin-top: calc(var(--account-error-gap) - var(--account-field-gap)); }
     .account-field__error::before, .account-message--error::before { content: ""; flex: none; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--account-error-icon) center / contain no-repeat; mask: var(--account-error-icon) center / contain no-repeat; }
+    .account-field__error a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
     .account-field__error::before { width: .875rem; height: .875rem; margin-top: .1875rem; }
     .account-check { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
     .account-button { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; font: inherit; font-weight: 600; font-size: .95rem; padding: .65rem 1rem; border-radius: 8px; border: 1px solid var(--account-line); background: var(--account-card); color: inherit; cursor: pointer; text-decoration: none; }
