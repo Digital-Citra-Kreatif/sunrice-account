@@ -30,6 +30,9 @@ use Sunrice\Admin\Security\AccountGuard;
  * email address, and a new remember token signs out "remember me" on
  * other devices.
  *
+ * The link proves the email address too: an account not yet verified is
+ * verified by it (VerifyEmail, so `Verified` fires).
+ *
  * The link is checked before the password, so the password's rules (a site
  * account's, or the panel's policy for staff: PasswordRules) never tell
  * anyone without a working link which kind of account an address has.
@@ -94,7 +97,6 @@ final class ResetPassword
                     $user->forceFill([
                         'password' => Hash::make($password),
                         'remember_token' => Str::random(60),
-                        'email_verified_at' => $user->getAttribute('email_verified_at') ?? now(),
                     ])->save();
                     Profile::forUser($user)->forceFill(['password_set' => true])->save();
                     // Every session ends: one someone else holds, who may be why the password was reset.
@@ -106,6 +108,9 @@ final class ResetPassword
 
         if ($status === Password::PASSWORD_RESET) {
             Cache::put(self::doneKey($email, $token), true, self::DONE_SECONDS);
+            // The link proved the address: verified like by its own link, so `Verified` (the welcome email, a
+            // store's sign-up bonus) fires once for an account that hadn't been.
+            app(VerifyEmail::class)->handle($account, Profile::forUser($account)->locale ?? app()->getLocale());
 
             return;
         }
