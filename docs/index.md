@@ -752,6 +752,14 @@ account's name, email, when it signed up and how: the registration form, a sign-
 with a button to the account in the admin. There is no signature line under the text: the frame
 shows the site.
 
+The account's own emails open with "Hi Budi," (`account::emails.hello`; the first word of the
+account's name), or "Hi there," (`hello_anonymous`) when there is no name or the name is only the
+email's first part, as accounts made by a sign-in code are named ("rina.wijaya"). Staff emails have
+no greeting. The texts say what happened, why it matters and what to do; the sign-in code and
+reset emails end with "Didn't ask for this? You can ignore this email…". Every text can use
+`:site`. They live in `lang/{en,id}/auth.php` (`*.mail`, `register.existing`) and
+`lang/{en,id}/emails.php`; an app overrides them in `lang/vendor/account/{locale}/`.
+
 Settings → Accounts → Emails sets them up (`AccountSettings::EMAILS` names each email's settings):
 
 - `{email}Email` (`welcomeEmail`, `staffRegistrationEmail`, `staffDeletionEmail`): the switch;

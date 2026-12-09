@@ -57,7 +57,7 @@ final class NewRegistrationNotification extends AccountEmail
 
     protected function build(MailMessage $mail, mixed $notifiable): MailMessage
     {
-        $mail->line($this->text('intro', ['site' => self::site()]));
+        $mail->line($this->text('intro', ['site' => self::site(), 'name' => self::plain($this->name)]));
         $url = $this->userId !== null ? app(MailFrames::class)->accountUrl($this->userId) : null;
 
         return $url !== null ? $mail->action($this->text('action'), $url) : $mail;

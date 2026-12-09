@@ -36,6 +36,7 @@ final class LoginCodeNotification extends AccountEmail
     {
         return [
             'heading' => $this->text('heading'),
+            'preheader' => $this->text('expires', ['minutes' => $this->minutes]),
             'code' => $this->code,
             'codeNote' => $this->text('expires', ['minutes' => $this->minutes]),
             'notes' => [$this->text('ignore')],

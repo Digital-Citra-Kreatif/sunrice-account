@@ -49,10 +49,10 @@ return [
         'existing' => [
             'subject' => 'Your account on :site',
             'heading' => 'You already have an account',
-            'intro' => 'Someone tried to create an account with this email address, which already has one.',
+            'intro' => 'Someone (hopefully you) tried to create an account on :site with this email address. You already have one, so you can simply sign in.',
             'action' => 'Sign in',
             'forgot' => 'Forgot your password? Choose a new one: :url',
-            'ignore' => 'If this wasn\'t you, you can ignore this email: nothing has changed.',
+            'ignore' => 'Wasn\'t you? You can ignore this email: nothing has changed.',
         ],
     ],
     'reset' => [
@@ -69,10 +69,10 @@ return [
         'mail' => [
             'subject' => 'Choose a new password for :site',
             'heading' => 'Choose a new password',
-            'intro' => 'You asked to choose a new password for your account.',
+            'intro' => 'We got a request to choose a new password for your :site account. Use the button below to set a new one.',
             'action' => 'Choose a new password',
             'expires' => 'The link works for :minutes minutes.',
-            'ignore' => 'If you didn\'t ask, you can ignore this email: your password stays the same.',
+            'ignore' => 'Didn\'t ask for this? You can ignore this email: your password stays the same.',
         ],
     ],
     'verify' => [
@@ -88,9 +88,9 @@ return [
         'mail' => [
             'subject' => 'Verify your email address for :site',
             'heading' => 'Verify your email address',
-            'intro' => 'Click the button below to verify your email address and open your account.',
+            'intro' => 'Thanks for signing up at :site. Please confirm this is your email address to open your account.',
             'action' => 'Verify my email',
-            'ignore' => 'If you didn\'t create an account, you can ignore this email.',
+            'ignore' => 'Didn\'t sign up at :site? You can ignore this email.',
         ],
     ],
     'code' => [
@@ -106,9 +106,9 @@ return [
         'mail' => [
             'subject' => 'Your sign-in code for :site: :code',
             'heading' => 'Your sign-in code',
-            'intro' => 'Here is your code to sign in:',
-            'expires' => 'It works for :minutes minutes, once.',
-            'ignore' => 'If you didn\'t ask for it, you can ignore this email.',
+            'intro' => 'Here\'s your code to sign in to :site:',
+            'expires' => 'It works for :minutes minutes, and only once.',
+            'ignore' => 'Didn\'t ask for this? You can ignore this email: nobody can sign in without the code.',
         ],
     ],
     'google' => [

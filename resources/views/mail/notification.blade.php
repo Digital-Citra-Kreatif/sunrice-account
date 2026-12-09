@@ -3,7 +3,7 @@
     the heading, the first line, then a sign-in code in a panel ($code) or label / value rows ($details), the
     other lines, the button, and the lines after it in small grey text. No signature: the frame shows the site.
     An app replaces one email's body with resources/views/vendor/account/emails/{key}.blade.php.
-    $mailFrame, $lang, $heading (else the greeting), $preheader, $code, $codeLabel, $codeNote, $details (label => value),
+    $mailFrame, $lang, $heading (else the greeting), $hello ("Hi Budi," above the first line), $preheader, $code, $codeLabel, $codeNote, $details (label => value),
     $notes (small grey lines at the end).
 --}}
 @php
@@ -16,6 +16,10 @@
 # {{ $smHeading }}
 @endif
 
+@if (($hello ?? '') !== '')
+{{ $hello }}
+
+@endif
 @if ($smFirst !== null)
 {{ $smFirst }}
 @endif

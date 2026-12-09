@@ -48,10 +48,10 @@ return [
         'existing' => [
             'subject' => 'Akun Anda di :site',
             'heading' => 'Anda sudah punya akun',
-            'intro' => 'Seseorang mencoba membuat akun dengan alamat email ini, yang sudah memiliki akun.',
+            'intro' => 'Ada yang mencoba membuat akun di :site dengan alamat email ini (semoga itu Anda). Anda sudah punya akun, jadi tinggal masuk saja.',
             'action' => 'Masuk',
             'forgot' => 'Lupa kata sandi? Pilih yang baru: :url',
-            'ignore' => 'Jika ini bukan Anda, abaikan email ini: tidak ada yang berubah.',
+            'ignore' => 'Bukan Anda? Abaikan saja email ini: tidak ada yang berubah.',
         ],
     ],
     'reset' => [
@@ -68,10 +68,10 @@ return [
         'mail' => [
             'subject' => 'Pilih kata sandi baru untuk :site',
             'heading' => 'Pilih kata sandi baru',
-            'intro' => 'Anda meminta untuk memilih kata sandi baru untuk akun Anda.',
+            'intro' => 'Kami menerima permintaan untuk mengganti kata sandi akun :site Anda. Buat kata sandi baru lewat tombol di bawah.',
             'action' => 'Pilih kata sandi baru',
             'expires' => 'Tautan ini berlaku :minutes menit.',
-            'ignore' => 'Jika Anda tidak memintanya, abaikan email ini: kata sandi Anda tetap sama.',
+            'ignore' => 'Tidak merasa memintanya? Abaikan saja email ini: kata sandi Anda tetap sama.',
         ],
     ],
     'verify' => [
@@ -87,9 +87,9 @@ return [
         'mail' => [
             'subject' => 'Verifikasi alamat email Anda untuk :site',
             'heading' => 'Verifikasi alamat email Anda',
-            'intro' => 'Klik tombol di bawah untuk memverifikasi alamat email Anda dan membuka akun Anda.',
+            'intro' => 'Terima kasih sudah mendaftar di :site. Mohon konfirmasi bahwa ini alamat email Anda untuk membuka akun.',
             'action' => 'Verifikasi email saya',
-            'ignore' => 'Jika Anda tidak membuat akun, abaikan email ini.',
+            'ignore' => 'Tidak merasa mendaftar di :site? Abaikan saja email ini.',
         ],
     ],
     'code' => [
@@ -105,9 +105,9 @@ return [
         'mail' => [
             'subject' => 'Kode masuk Anda untuk :site: :code',
             'heading' => 'Kode masuk Anda',
-            'intro' => 'Ini kode Anda untuk masuk:',
-            'expires' => 'Berlaku :minutes menit, sekali pakai.',
-            'ignore' => 'Jika Anda tidak memintanya, abaikan email ini.',
+            'intro' => 'Ini kode Anda untuk masuk ke :site:',
+            'expires' => 'Berlaku :minutes menit, dan hanya bisa dipakai sekali.',
+            'ignore' => 'Tidak merasa memintanya? Abaikan saja email ini: tidak ada yang bisa masuk tanpa kode ini.',
         ],
     ],
     'google' => [

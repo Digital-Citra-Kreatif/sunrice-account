@@ -103,7 +103,8 @@ it('shows the site\'s brand, in the email\'s language', function () {
     $html = (string) (new WelcomeNotification('id'))->toMail(siteUser())->render();
 
     expect($html)->toContain(app(Panel::class)->mailBrand()->name)
-        ->toContain('Selamat datang, Ana!')
+        ->toContain('Selamat datang di')
+        ->toContain('Hai Ana,')
         ->toContain('http://localhost/account');
 });
 

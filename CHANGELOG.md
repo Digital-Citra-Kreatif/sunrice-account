@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Friendlier account emails.** Customer emails open with "Hi Budi," (the account's first name, or
+  "Hi there," when the name is only the email's first part), and every text says what happened and
+  what to do: "Here's your code to sign in to Furnishop", "It works for 10 minutes, and only once",
+  "Didn't ask for this? You can ignore this email: nobody can sign in without the code", "We got a
+  request to choose a new password for your Furnishop account…". The sign-in code's inbox preview is
+  how long it works. Staff emails name the person: "New customer on Furnishop: Budi Santoso", "Budi
+  Santoso just created an account on Furnishop". Every text can use `:site`. Indonesian rewritten
+  as natural Indonesian. The sign-in code subject is unchanged.
+
 ## 0.3.9 (2026-12-08)
 
 - **The plain-text part of emails with a button shows the fallback address as an address.** Under

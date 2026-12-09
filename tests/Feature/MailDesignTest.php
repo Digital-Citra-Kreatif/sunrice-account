@@ -57,13 +57,16 @@ it('shows a sign-in code in a large monospace panel, with a preview line and cle
 
     expect($html)->toContain('Your sign-in code</h1>')
         ->toMatch('/class="sm-code[^"]*" style="font-family: ?ui-monospace[^"]*font-size: ?32px[^"]*letter-spacing: ?8px[^"]*">482913</')
-        ->toContain('It works for 10 minutes, once.')
+        ->toContain('It works for 10 minutes, and only once.')
         ->toContain('display:none;max-height:0')
-        ->toMatch('/display:\s?none;[^>]*>Here is your code to sign in:/');
+        ->toMatch('/display:\s?none;[^>]*>It works for 10 minutes, and only once./')
+        ->toContain('Here\'s your code to sign in to')
+        ->toContain('nobody can sign in without the code')
+        ->toContain('Hi there,');
 
     expect($text)->toContain("Your sign-in code\n")
         ->toContain('482913')
-        ->toContain('It works for 10 minutes, once.')
+        ->toContain('It works for 10 minutes, and only once.')
         ->not->toContain('<')
         ->not->toContain('**')
         ->not->toContain('# Your');
@@ -94,7 +97,8 @@ it('lists a new account for staff: name, email, when, how, and a button to the a
     dumpMail('account-staff-registration', $html);
 
     expect($html)->toContain('New customer account</h1>')
-        ->toContain('Someone just created an account on')
+        ->toContain('Rina [x](https://evil.test) just created an account on')
+        ->not->toContain('Hi there,')
         ->toContain('>Name</td>')
         ->toContain('Rina [x](https://evil.test)</td>')
         ->not->toContain('href="https://evil.test"')
@@ -102,7 +106,7 @@ it('lists a new account for staff: name, email, when, how, and a button to the a
         ->toContain('Sign-in code</td>')
         ->toContain('>View customer</a>')
         ->toContain('/admin/account/accounts/'.$user->id.'/edit');
-    expect($mail->subject)->toContain('New account on');
+    expect($mail->subject)->toContain('New customer on');
     expect($text)->toContain('Name: Rina [x](https://evil.test)')
         ->toContain('Email: rina@example.com')
         ->toContain('How: Sign-in code')
@@ -204,4 +208,15 @@ BLADE;
         ->toContain('Unsubscribe: https://s.test/unsub')
         ->not->toContain('<div')
         ->not->toContain('Preview here');
+});
+
+it('greets the customer by first name, never by the email\'s first part (0.3.10)', function () {
+    $named = (string) (new ResetPasswordNotification(str_repeat('t', 40), 'en'))->toMail(siteUser(['name' => 'Budi Santoso', 'email' => 'budi@example.com']))->render();
+    $fromEmail = (string) (new ResetPasswordNotification(str_repeat('t', 40), 'id'))->toMail(siteUser(['name' => 'rina.wijaya', 'email' => 'rina.wijaya@example.com']))->render();
+
+    expect($named)->toContain('Hi Budi,')->not->toContain('Santoso,')
+        ->toContain('We got a request to choose a new password for your')
+        ->toContain('Didn\'t ask for this? You can ignore this email: your password stays the same.');
+    expect($fromEmail)->toContain('Halo,')->not->toContain('rina.wijaya,')
+        ->toContain('Kami menerima permintaan untuk mengganti kata sandi akun');
 });

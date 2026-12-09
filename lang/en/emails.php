@@ -10,16 +10,19 @@ return [
         'account' => 'My account',
         'unsubscribe' => 'Unsubscribe',
     ],
+    // Customer emails open with the first name (0.3.10, AccountEmail::hello()).
+    'hello' => 'Hi :name,',
+    'hello_anonymous' => 'Hi there,',
     'welcome' => [
         'subject' => 'Welcome to :site',
-        'greeting' => 'Welcome, :name!',
-        'intro' => 'Your account on :site is ready.',
+        'greeting' => 'Welcome to :site',
+        'intro' => 'Your account on :site is ready. You can sign in any time with this email address.',
         'action' => 'Open my account',
     ],
     'staff_registration' => [
-        'subject' => 'New account on :site: :name',
+        'subject' => 'New customer on :site: :name',
         'heading' => 'New customer account',
-        'intro' => 'Someone just created an account on :site.',
+        'intro' => ':name just created an account on :site.',
         'details' => ':name (:email)',
         'name' => 'Name',
         'email' => 'Email',
@@ -35,7 +38,7 @@ return [
     'staff_deletion' => [
         'subject' => 'Account deletion request on :site: :name',
         'heading' => 'Account deletion request',
-        'intro' => 'An account on :site asked to be deleted.',
+        'intro' => ':name asked to delete their account on :site.',
         'details' => ':name (:email). Handle it in the admin.',
         'name' => 'Name',
         'email' => 'Email',
