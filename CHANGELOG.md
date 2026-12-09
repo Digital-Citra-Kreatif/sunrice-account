@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.11 (2026-12-09)
+
+- **A password reset link verifies the address the proper way.** An account not yet verified that
+  sets a password from a reset link is verified through `VerifyEmail`, so `Verified` fires once
+  (before, `email_verified_at` was set silently): the welcome email goes out, and a store can give
+  what it gives on verification (Sunrice Commerce's sign-up bonus). Already verified accounts are
+  unchanged.
+
 ## 0.3.10 (2026-12-09)
 
 - **Friendlier account emails.** Customer emails open with "Hi Budi," (the account's first name, or

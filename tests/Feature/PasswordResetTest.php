@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Sunrice\Account\Events\Verified;
 use Sunrice\Account\Notifications\ResetPasswordNotification;
 
 const NEW_PASSWORD = 'Another-Strong-Pass-42';
@@ -43,6 +45,20 @@ it('sets a new password from the link', function () {
     expect(Hash::check(NEW_PASSWORD, $user->password))->toBeTrue()
         ->and($user->email_verified_at)->not->toBeNull();
     $this->post('/account/login', ['email' => 'ana@example.com', 'password' => NEW_PASSWORD])->assertRedirect('/account');
+});
+
+it('verifies an unverified address with the reset link, firing Verified once', function () {
+    Event::fake([Verified::class]);
+    $user = siteUser(['email_verified_at' => null]);
+    $token = Password::broker()->createToken($user);
+    $this->post('/account/reset-password', ['token' => $token, 'email' => 'ana@example.com', 'password' => NEW_PASSWORD, 'password_confirmation' => NEW_PASSWORD]);
+    Event::assertDispatchedTimes(Verified::class, 1);
+
+    // An address already verified: no second Verified.
+    $token = Password::broker()->createToken($user->fresh());
+    $this->post('/account/reset-password', ['token' => $token, 'email' => 'ana@example.com', 'password' => NEW_PASSWORD.'x', 'password_confirmation' => NEW_PASSWORD.'x']);
+    expect(Hash::check(NEW_PASSWORD.'x', $user->fresh()->password))->toBeTrue();
+    Event::assertDispatchedTimes(Verified::class, 1);
 });
 
 it('refuses an invalid link and a weak password', function () {
