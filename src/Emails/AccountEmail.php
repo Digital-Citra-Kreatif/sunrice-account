@@ -6,6 +6,7 @@ namespace Sunrice\Account\Emails;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -65,7 +66,7 @@ abstract class AccountEmail extends Notification implements ShouldQueue
             return $mail->markdown($replacement, [...$data, 'lang' => $this->lang, 'mailFrame' => $frame]);
         }
 
-        return $mail->markdown('account::mail.notification', [...$this->view($notifiable), 'lang' => $this->lang, 'mailFrame' => $frame])
+        return $mail->markdown('account::mail.notification', ['hello' => $this->hello($notifiable), ...$this->view($notifiable), 'lang' => $this->lang, 'mailFrame' => $frame])
             ->theme('account::mail.theme');
     }
 
@@ -83,13 +84,40 @@ abstract class AccountEmail extends Notification implements ShouldQueue
     }
 
     /**
-     * A text of the email in its language: `$this->text('intro')` reads `{lang}.intro`.
+     * "Hi Budi," above the first line of a customer's email (0.3.10), from the account's name: its first word, never
+     * a name that is only the email's first part ("budi.santoso" for budi.santoso@…); "Hi there," without one. Staff
+     * emails have none.
+     */
+    protected function hello(mixed $notifiable): ?string
+    {
+        if ($this->definition()->audience === 'staff') {
+            return null;
+        }
+        $name = $notifiable instanceof Model ? $notifiable->getAttribute('name') : null;
+        $email = $notifiable instanceof Model ? $notifiable->getAttribute('email') : null;
+        $name = is_string($name) ? trim((string) preg_replace('/\s+/u', ' ', $name)) : '';
+        // An account made by sign-in code is named after its address ("rina.wijaya"); a typed "Rina" for rina@ is a real name.
+        $local = is_string($email) ? (strstr($email, '@', true) ?: '') : '';
+        if ($name === '' || str_contains($name, '@') || $name === $local) {
+            $text = __('account::emails.hello_anonymous', [], $this->lang);
+
+            return is_string($text) ? $text : null;
+        }
+        // Only the characters that could make a link or formatting are escaped (a plain-text part shows the rest as typed).
+        $first = (string) preg_replace('/([\\\\`*_\[\]()#<>|~])/', '\\\\$1', explode(' ', $name)[0]);
+        $text = __('account::emails.hello', ['name' => $first], $this->lang);
+
+        return is_string($text) ? $text : null;
+    }
+
+    /**
+     * A text of the email in its language: `$this->text('intro')` reads `{lang}.intro`; `:site` is always there.
      *
      * @param  array<string, string|int>  $replace
      */
     protected function text(string $part, array $replace = []): string
     {
-        $text = __($this->definition()->lang.'.'.$part, $replace, $this->lang);
+        $text = __($this->definition()->lang.'.'.$part, [...['site' => self::site()], ...$replace], $this->lang);
 
         return is_string($text) ? $text : '';
     }

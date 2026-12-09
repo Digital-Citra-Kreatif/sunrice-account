@@ -46,7 +46,7 @@ final class DeletionRequestNotification extends AccountEmail
 
     protected function build(MailMessage $mail, mixed $notifiable): MailMessage
     {
-        $mail->line($this->text('intro', ['site' => self::site()]))->line($this->text('next'));
+        $mail->line($this->text('intro', ['site' => self::site(), 'name' => self::plain($this->name)]))->line($this->text('next'));
         $url = $this->userId !== null ? app(MailFrames::class)->accountUrl($this->userId) : null;
 
         return $url !== null ? $mail->action($this->text('action'), $url) : $mail;
