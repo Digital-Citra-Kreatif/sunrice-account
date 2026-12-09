@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.10 (2026-12-09)
 
 - **Friendlier account emails.** Customer emails open with "Hi Budi," (the account's first name, or
   "Hi there," when the name is only the email's first part), and every text says what happened and
