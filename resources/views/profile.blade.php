@@ -34,7 +34,7 @@
             </label>
         @endif
         @if ($marketing)
-            <label class="account-check"><input type="checkbox" name="accepts_marketing" value="1" @checked(session()->getOldInput('email') !== null ? (bool) old('accepts_marketing') : $profile->accepts_marketing)> {{ __('account::auth.register.marketing') }}</label>
+            <label class="account-check"><input type="checkbox" name="accepts_marketing" value="1" @checked(array_key_exists('email', session()->getOldInput()) || array_key_exists('name', session()->getOldInput()) ? (bool) old('accepts_marketing') : $profile->accepts_marketing)> {{ __('account::auth.register.marketing') }}</label>
         @endif
         @include(\Sunrice\Account\View\Layout::view('partials.fields'), ['fields' => $fields, 'values' => $profile->meta ?? []])
         <button type="submit" class="account-button account-button--primary">{{ __('account::account.profile.save') }}</button>
