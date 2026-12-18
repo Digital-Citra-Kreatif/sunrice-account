@@ -338,16 +338,41 @@ element above the pages) and the rest follows; or it styles the `account-*` clas
 | `--account-title-gap` | `8px` | Heading to intro |
 | `--account-intro-gap` | `24px` | Intro (or heading) to the form or messages; around "or" |
 | `--account-label-gap` | `8px` | Label to input |
-| `--account-error-gap` | `4px` | Input to its message |
-| `--account-field-gap` | `16px` | Between fields; a banner to the form |
+| `--account-error-gap` | `4px` | Input to its help, and help to its error |
+| `--account-field-gap` | `20px` | Between fields; a banner to the form |
 | `--account-button-gap` | `24px` | Before the primary button |
 | `--account-links-gap` | `16px` | Before the links under a card's form |
+| `--account-card-width` | `26rem` | The sign-in card's maximum width |
+| `--account-page-space` | `clamp(2rem, 5vw, 3rem)` | Room above and below the card and the My Account grid. A layout adds none of its own, so nothing doubles |
+| `--account-edge` | `1rem` | The card's minimum distance from the screen edges on narrow screens |
+| `--account-touch` | `44px` | Minimum height of buttons, fields, checkbox rows, the sign-in tabs and the menu links |
 
 The classes: `.account-auth` (a sign-in card), `.account-auth__title`, `.account-form`,
 `.account-field` (a label with its input, help and error), `.account-field__help`,
 `.account-field__error`, `.account-check`, `.account-message` with `--success`, `--error` and
 `--summary`, `.account-button` (`--primary`, `--danger`, `--google`), `.account-auth__link`,
 `.account-auth__alt`. Invalid inputs carry `aria-invalid="true"`: style that, not a class.
+
+All directional spacing is logical (block/inline), so the pages mirror in right-to-left
+languages; keep a theme's overrides logical too. The card and the My Account grid carry their own
+margins — `--account-page-space` above and below, never closer than `--account-edge` inline — so a
+site layout adds no spacing of its own, nothing doubles, and the card keeps clear of a layout's
+header, footer and phone edges. Buttons, fields, checkbox rows, the sign-in tabs and the menu
+links are at least `--account-touch` tall. Recovery links (`.account-auth__link`, the links in
+`.account-auth__alt`) read in `--account-fg` at weight 500 rather than muted, two in a row sit
+close as one group, and headings balance their lines (`text-wrap: balance`).
+
+For example, a theme's CSS, loaded after the package's styles:
+
+```css
+:root {
+    --account-accent: #1d4ed8;     /* brand colour: primary button, active menu item, focus ring */
+    --account-card-width: 24rem;
+    --account-page-space: 2.5rem;  /* room around the card, phone and desktop */
+    --account-touch: 48px;         /* larger touch targets */
+    --account-field-gap: 24px;
+}
+```
 
 ### Form errors
 
