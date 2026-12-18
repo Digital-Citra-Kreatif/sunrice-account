@@ -130,3 +130,22 @@ it('is for signed-in accounts only', function () {
     $this->get('/account/profile')->assertRedirect('/account/login');
     $this->put('/account/profile', ['name' => 'X', 'email' => 'x@example.com'])->assertRedirect('/account/login');
 });
+
+it('keeps unchecked consent and attempted plugin values when both identity fields are empty', function () {
+    Account::profileFields(fn () => [['key' => 'shop_note', 'type' => 'text', 'label' => 'Company']]);
+    $profile = Account::profile($this->user);
+    $profile->forceFill(['accepts_marketing' => true, 'meta' => ['shop_note' => 'Original']])->save();
+
+    $this->from('/account/profile')->put('/account/profile', [
+        'name' => '', 'email' => '', 'fields' => ['shop_note' => 'Updated'],
+    ])->assertSessionHasErrors(['email', 'name']);
+    $this->get('/account/profile')->assertOk()
+        ->assertDontSee('name="accepts_marketing" value="1" checked', false)
+        ->assertSee('name="fields[shop_note]" value="Updated"', false);
+    expect($profile->fresh()->accepts_marketing)->toBeTrue()
+        ->and($profile->fresh()->metaValue('shop_note'))->toBe('Original');
+
+    $this->get('/account/profile')->assertOk()
+        ->assertSee('name="accepts_marketing" value="1" checked', false)
+        ->assertSee('name="fields[shop_note]" value="Original"', false);
+});

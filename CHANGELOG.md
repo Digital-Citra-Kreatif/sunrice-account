@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rejected profile edits keep unchecked marketing consent and custom fields even when both name and email are blank.
+
 - Sign-in and registration links now keep return destinations such as `/account/login-history` that share a prefix with a guest route.
 
 ## 0.3.11 (2026-12-09)

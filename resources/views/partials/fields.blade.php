@@ -1,6 +1,6 @@
 {{-- Fields plugins add (Account::registrationFields(), profileFields()). $fields; $values: the current values by key. --}}
 {{-- After an error, what was sent (a checkbox left unticked isn't sent at all); else the saved values. --}}
-@php($submitted = session()->getOldInput('name') !== null || session()->getOldInput('email') !== null)
+@php($submitted = array_key_exists('name', session()->getOldInput()) || array_key_exists('email', session()->getOldInput()))
 @foreach ($fields as $field)
     @php($name = 'fields['.$field['key'].']')
     @php($errorName = 'fields.'.$field['key'])
