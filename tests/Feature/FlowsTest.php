@@ -201,3 +201,12 @@ it('still asks for the password when codes are off', function () {
 
     $this->post('/account/login', ['email' => 'ana@example.com'])->assertSessionHasErrors('password');
 });
+
+it('keeps return destinations whose names only start like a guest route', function () {
+    $this->get('/account/login');
+    expect(Account::signInUrl('/account/login-history?page=2'))->toEndWith('?return=%2Faccount%2Flogin-history%3Fpage%3D2')
+        ->and(Account::registerUrl('/account/registered-events'))->toEndWith('?return=%2Faccount%2Fregistered-events')
+        ->and(Account::registerUrl('/account/login?return=/checkout'))->toEndWith('/account/register')
+        ->and(Account::signInUrl('/account/register/'))->toEndWith('/account/login')
+        ->and(Account::signInUrl('/account/login/code'))->toEndWith('/account/login');
+});
