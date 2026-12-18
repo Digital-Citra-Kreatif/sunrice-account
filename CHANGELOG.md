@@ -2,18 +2,11 @@
 
 ## Unreleased
 
-- Sign-in and registration links now keep return destinations such as `/account/login-history` that share a prefix with a guest route.
-- **Account pages polish (styles only, no behaviour change).** The sign-in, registration, recovery
-  and My Account pages get room to breathe in any layout: the card and the account grid own their
-  margins (`--account-page-space`, never closer than `--account-edge` inline) and the package
-  layout is only a centring frame, so no spacing doubles and the card keeps clear of a layout's
-  header, footer and phone edges. Buttons, fields, checkbox rows, the sign-in tabs and the menu
-  links are at least 44px (`--account-touch`) tall; fields sit 20px apart (`--account-field-gap`);
-  help and error text hug their field at 4px (`--account-error-gap`); recovery links read at full
-  strength instead of muted; headings balance their lines; the one focus ring is kept; and all
-  directional spacing is now RTL logical (block/inline) properties. Existing `--account-*` tokens
-  keep their names; new ones: `--account-card-width`, `--account-page-space`, `--account-edge`,
-  `--account-touch`. See [Restyling the account pages](docs/index.md#restyling-the-account-pages).
+## 0.3.12 (2026-12-18)
+
+- Improved the layout of sign-in, registration, password recovery and My Account on phones and desktops. Form controls and navigation now have at least 44px touch targets. Fields keep 20px separation, with 4px between help and error text.
+- Added theme controls for card width, page margins, edge spacing and touch targets. Existing CSS variables still work. See [Restyling the account pages](https://github.com/Digital-Citra-Kreatif/sunrice-account/blob/v0.3.12/docs/index.md#restyling-the-account-pages).
+- Fixed sign-in and registration links dropping return destinations such as `/account/login-history` that share a prefix with a guest route.
 
 ## 0.3.11 (2026-12-09)
 
