@@ -4,6 +4,8 @@
 
 - Sign-in and registration links now keep return destinations such as `/account/login-history` that share a prefix with a guest route.
 
+- Profile and plugin fields link their guidance to the control, including while validation errors are shown. Only the saved address shows its verification status.
+
 ## 0.3.11 (2026-12-09)
 
 - **A password reset link verifies the address the proper way.** An account not yet verified that
