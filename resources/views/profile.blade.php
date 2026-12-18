@@ -14,16 +14,18 @@
             @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'name'])
         </label>
         <label class="account-field"><span>{{ __('account::auth.fields.email') }}</span>
-            <input type="email" name="email" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'email']) value="{{ old('email', $user->getAttribute('email')) }}" required maxlength="190" autocomplete="email">
-            @if ($user->getAttribute('email_verified_at') === null)
-                <small class="account-field__help">{{ __('account::account.profile.unverified') }}</small>
+            @php($email = old('email', $user->getAttribute('email')))
+            @php($unverified = $user->getAttribute('email_verified_at') === null && $email === $user->getAttribute('email'))
+            <input type="email" name="email" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'email', 'help' => $unverified ? 'account-help-email' : null]) value="{{ is_string($email) ? $email : '' }}" required maxlength="190" autocomplete="email">
+            @if ($unverified)
+                <small class="account-field__help" id="account-help-email">{{ __('account::account.profile.unverified') }}</small>
             @endif
             @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'email'])
         </label>
         @if ($profile->password_set)
             <label class="account-field"><span>{{ __('account::account.profile.current_password') }}</span>
-                <input type="password" name="current_password" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'current_password']) autocomplete="current-password">
-                <small class="account-field__help">{{ __('account::account.profile.current_password_help') }}</small>
+                <input type="password" name="current_password" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'current_password', 'help' => 'account-help-current-password']) autocomplete="current-password">
+                <small class="account-field__help" id="account-help-current-password">{{ __('account::account.profile.current_password_help') }}</small>
                 @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'current_password'])
             </label>
         @endif
