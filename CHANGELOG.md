@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sign-in and registration links now keep return destinations such as `/account/login-history` that share a prefix with a guest route.
+
 ## 0.3.11 (2026-12-09)
 
 - **A password reset link verifies the address the proper way.** An account not yet verified that

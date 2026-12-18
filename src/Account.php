@@ -155,11 +155,18 @@ final class Account
     {
         $request = request();
         $target = Redirects::siteUrl($request, $returnTo ?? $request->fullUrl());
-        // Not back to an account page for guests: signing in would bounce off it.
-        if ($target === null || str_starts_with($target, AccountRoutes::url('sunrice.account.login', portal: $portal)) || str_starts_with($target, AccountRoutes::url('sunrice.account.register', portal: $portal))) {
+        if ($target === null) {
             return $url;
         }
         $path = (string) parse_url($target, PHP_URL_PATH);
+        // Skip guest routes and their subpages, but keep siblings such as login-history.
+        $destination = rawurldecode($path).'/';
+        foreach (['sunrice.account.login', 'sunrice.account.register'] as $route) {
+            $guestPath = (string) parse_url(AccountRoutes::url($route, portal: $portal), PHP_URL_PATH);
+            if (str_starts_with($destination, rtrim(rawurldecode($guestPath), '/').'/')) {
+                return $url;
+            }
+        }
         $query = parse_url($target, PHP_URL_QUERY);
 
         return $url.'?'.http_build_query(['return' => ($path === '' ? '/' : $path).(is_string($query) && $query !== '' ? '?'.$query : '')]);
