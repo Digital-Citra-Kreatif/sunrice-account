@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.13 (2026-12-23)
+
 **Upgrading**: an app that got the CMS only through this package must now require it itself:
 `composer require sunrice/cms`. Run it before `composer update`, which would otherwise remove the CMS.
 Apps that require `sunrice/cms` or Sunrice Commerce have nothing to do.
@@ -9,7 +11,7 @@ Apps that require `sunrice/cms` or Sunrice Commerce have nothing to do.
 - **The CMS is optional.** `sunrice/account` installs and works with `sunrice/admin` alone: account
   pages are then in the app's own language, without a language prefix, in a plain layout
   (`account::layouts.plain`) or the app's own (`sunrice-account.layout`). With `CmsPlugin` on the panel
-  nothing changes. See [With and without the CMS](docs/index.md#with-and-without-the-cms).
+  nothing changes. See [With and without the CMS](https://github.com/Digital-Citra-Kreatif/sunrice-account/blob/v0.3.13/docs/index.md#with-and-without-the-cms).
 - `spatie/laravel-honeypot` is required directly; it came with the CMS before.
 - The package's inline styles and scripts carry Laravel's own CSP nonce (`Vite::cspNonce()`), so they
   also run under a policy the app sends itself. The CMS's policy uses the same nonce.
