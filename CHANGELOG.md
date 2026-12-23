@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.14 (2026-12-23)
+
 - **Security: default roles never give a new account staff access.** A default role (Settings →
   Accounts) that is the super admin role, or has a permission of the panel (`sunrice.access`), of a
   plugin or one marked privileged, is no longer given to people who register, by the form, an emailed
