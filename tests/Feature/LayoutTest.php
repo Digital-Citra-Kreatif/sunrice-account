@@ -3,12 +3,42 @@
 declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
+use Sunrice\Account\Http\Middleware\NoIndex;
 use Sunrice\Account\View\Layout;
+use Sunrice\Cms\Settings\CodeSettings;
 
 it('uses the package\'s own site layout when the site has none', function () {
     expect(Layout::site())->toBe('account::layouts.site')
         ->and(Layout::view('dashboard'))->toBe('account::dashboard');
+});
+
+it('has the CMS\'s SEO tags, body classes and site code in its own site layout', function () {
+    app(CodeSettings::class)->fill(['head' => '<i>head</i>', 'bodyStart' => '<i>start</i>', 'bodyEnd' => '<i>end</i>'])->save();
+
+    // Written with the CMS's own components and directive: what the layout, which names them at run time, must equal.
+    $cms = Blade::render(<<<'BLADE'
+        <x-sunrice-cms::seo :default-title="$seoTitle" :noindex="true" />
+        @@
+        <x-sunrice-cms::code place="head" />
+        @@
+        <body @bodyClass('account-body')>
+        @@
+        <x-sunrice-cms::code place="body-start" />
+        @@
+        <x-sunrice-cms::code place="body-end" />
+        BLADE, ['seoTitle' => 'Yours & mine']);
+    request()->attributes->set(NoIndex::ATTRIBUTE, true);
+    $layout = view('account::layouts.site', ['seoTitle' => 'Yours & mine'])->render();
+
+    expect($cms)->toContain('Yours &amp; mine', 'noindex', 'account-body', '<i>head</i>', '<i>start</i>', '<i>end</i>');
+    $layoutFrom = 0;
+    foreach (array_map(trim(...), explode('@@', $cms)) as $part) {
+        $at = strpos($layout, $part, $layoutFrom);
+        expect($at)->not->toBeFalse("The layout lacks, or has out of order: {$part}");
+        $layoutFrom = (int) $at + strlen($part);
+    }
 });
 
 it('uses the app\'s copies of account views and its site layout', function () {

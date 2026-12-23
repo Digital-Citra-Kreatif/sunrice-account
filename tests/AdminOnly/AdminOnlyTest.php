@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -37,6 +39,18 @@ function adminOnlyBoss(): User
 
     return $user->assignRole(Role::findOrCreate('super-admin', 'web'));
 }
+
+it('compiles every view, as view:cache and optimize do', function () {
+    // Only without the CMS in vendor (CI's "admin only") is a component of it unknown here.
+    $views = File::allFiles(dirname(__DIR__, 2).'/resources/views');
+    expect($views)->not->toBeEmpty();
+
+    foreach ($views as $view) {
+        // An unknown component throws; an unknown directive would stay in the page as text.
+        expect(Blade::compileString($view->getContents()))
+            ->not->toMatch('/@[a-z]\w*\(/i', "{$view->getRelativePathname()} has a directive nobody compiles");
+    }
+});
 
 it('boots with accounts as the only plugin, and installs', function () {
     expect(app(Panel::class)->hasPlugin('account'))->toBeTrue()

@@ -18,10 +18,14 @@
   a code or a new password. Accounts already verified, and Google sign-ins of the same address, keep working.
 - A link opened while signed in as someone else says so, instead of verifying the other account.
 - The verify page of a signed-in account links to the profile, to correct a mistyped address.
+- `php artisan optimize` and `view:cache` work in an app without the CMS: every view compiles there. Sites
+  with the CMS get the same pages as before.
 - New view `auth.verify-password`. Routes, config and the other views' data are unchanged, so a theme's
   copies keep working; a theme that restyles every account page may want to look at the new one.
 
 **Upgrading**: nothing to run or change. Links already sent keep working, by the new rule.
+One exception: without the CMS, delete a copy of `layouts/site.blade.php` published from an earlier version
+to `resources/views/vendor/account/`. It is never shown there, and stops `optimize`.
 
 ## 0.3.15 (2026-12-24)
 

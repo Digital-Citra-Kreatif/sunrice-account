@@ -44,6 +44,10 @@ first, then accounts, then plugins built on them.
 | Layout | `cms.layout`, else `account::layouts.site` | `account::layouts.plain`, or your own: `'layout' => 'layouts.app'` in `config/sunrice-account.php` |
 | Page cache | Account pages and signed-in visitors are left out | None |
 
+`php artisan optimize` compiles every view, the layout for the CMS too, with or without the CMS. In your
+own copy of `layouts/site.blade.php`, name the CMS's components with `<x-dynamic-component>` as the
+package's does if the app has to run without the CMS.
+
 Registration, every way to sign in, verification, passwords, the profile, emails, spam protection and
 the admin screens are the same.
 
