@@ -85,6 +85,8 @@
     .account-form > .account-auth__link + .account-auth__link { margin-block-start: calc(.5rem - var(--account-field-gap)); }
     .account-auth .account-auth__alt :is(a, .account-link) { color: var(--account-fg); font-weight: 500; }
     .account-auth__hint { color: var(--account-muted); font-size: .9rem; margin-block: 0 .75rem; }
+    .account-auth .account-auth__help h2 { margin-block: .75rem .35rem; font-size: 1rem; line-height: 1.35; }
+    .account-auth .account-auth__help .account-auth__hint { margin-block: 0; }
     .account-auth .account-auth__or { display: flex; align-items: center; gap: .75rem; color: var(--account-muted); font-size: .85rem; margin-block: var(--account-intro-gap); }
     .account-auth__or::before, .account-auth__or::after { content: ""; flex: 1; border-block-start: 1px solid var(--account-line); }
     .account-auth .account-button--google { display: flex; }

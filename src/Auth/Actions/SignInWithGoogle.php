@@ -17,7 +17,8 @@ use Sunrice\Admin\Security\AccountGuard;
  * Signs in the account a Google user is: the one already linked to it, or
  * the account of the same (Google-verified) email, which is then linked;
  * otherwise a new account, while registration is open. Google's word
- * verifies the email.
+ * verifies the email it vouches for, and no other: an account whose email
+ * was changed signs in, and stays to be verified.
  */
 final class SignInWithGoogle
 {
@@ -57,8 +58,13 @@ final class SignInWithGoogle
             DB::table(self::TABLE)->insert(['user_id' => $user->getAuthIdentifier(), 'provider' => 'google', 'provider_id' => $id,
                 'email' => $email !== '' ? $email : null, 'avatar' => $google->getAvatar(), 'created_at' => now(), 'updated_at' => now()]);
         }
-        if ($verified) {
-            // A Google-verified address: an unverified account with it loses what someone else may have set.
+        $own = $user->getAttribute('email');
+        if ($verified && is_string($own) && Users::normalizeEmail($own) === $email) {
+            // The account's address, proven by Google: an unverified account with it loses what someone else may have set.
+            if ($linked !== null) {
+                // Changed at Google too: the link is this address's now.
+                DB::table(self::TABLE)->where('provider', 'google')->where('provider_id', $id)->update(['email' => $email, 'updated_at' => now()]);
+            }
             $this->verify->claim($user, $locale);
         }
 

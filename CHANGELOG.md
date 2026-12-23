@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+## 0.3.16 (2026-12-24)
+
+- **Security: the verification link verifies an address together with the account's password.** For most
+  customers nothing changes: opened in the browser they registered in, or signed in, the link takes one
+  click. Opened elsewhere (another phone, a mail app's own browser), it asks for the password first, then
+  verifies, signs in and goes on to where they were going. Who doesn't know the password, or didn't make
+  the account, can use a sign-in code or choose a new password there. Opening the link by itself, as mail
+  scanners do, verifies nothing. A locked account isn't verified by its link.
+- **Security: Google verifies only the address it vouches for.** A customer who changed their address on
+  the profile page still signs in with Google to the same account, and is told the new address waits to
+  be verified.
+- **Security: proving an address with a sign-in code, a new password or Google also ends Google sign-ins
+  of another address**, together with the old password and the other sessions. The customer is told after
+  a code or a new password. Accounts already verified, and Google sign-ins of the same address, keep working.
+- A link opened while signed in as someone else says so, instead of verifying the other account.
+- The verify page of a signed-in account links to the profile, to correct a mistyped address.
+- `php artisan optimize` and `view:cache` work in an app without the CMS: every view compiles there. Sites
+  with the CMS get the same pages as before.
+- New view `auth.verify-password`. Routes, config and the other views' data are unchanged, so a theme's
+  copies keep working; a theme that restyles every account page may want to look at the new one.
+
+**Upgrading**: nothing to run or change. Links already sent keep working, by the new rule.
+One exception: without the CMS, delete a copy of `layouts/site.blade.php` published from an earlier version
+to `resources/views/vendor/account/`. It is never shown there, and stops `optimize`.
+
 ## 0.3.15 (2026-12-24)
 
 - **Security: staff's and a customer's sign-ins in one browser session are kept apart.** They

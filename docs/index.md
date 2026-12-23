@@ -44,6 +44,10 @@ first, then accounts, then plugins built on them.
 | Layout | `cms.layout`, else `account::layouts.site` | `account::layouts.plain`, or your own: `'layout' => 'layouts.app'` in `config/sunrice-account.php` |
 | Page cache | Account pages and signed-in visitors are left out | None |
 
+`php artisan optimize` compiles every view, the layout for the CMS too, with or without the CMS. In your
+own copy of `layouts/site.blade.php`, name the CMS's components with `<x-dynamic-component>` as the
+package's does if the app has to run without the CMS.
+
 Registration, every way to sign in, verification, passwords, the profile, emails, spam protection and
 the admin screens are the same.
 
@@ -688,7 +692,11 @@ codes are sent.
 **Google** (`googleLogin`): set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (or
 `services.google`) and give Google the callback URL `https://your-site/account/login/google/callback`.
 
-- An account linked to the Google user signs in (even if its email changed since).
+- An account linked to the Google user signs in (even if its email changed since). Google verifies only
+  the address it vouches for: an account whose address was changed on the profile page stays to be
+  verified, and is told so after signing in. Opening the link sent to the new address in that browser
+  verifies it and keeps the Google sign-in; proving it with a sign-in code or a new password ends the
+  Google sign-in of the other address, which the page then says.
 - Else, a Google-verified email links the account that has it.
 - Else, while the portal allows Google registration, a new account is created: verified, with the default roles,
   welcomed, and staff are told.
@@ -701,14 +709,20 @@ locked accounts, can't sign in either way.
 While `verifyEmail` is on (the default), a new account isn't signed in: it gets an email
 with a signed link (`sunrice.account.verify`, valid for `auth.verification.expire` minutes, a day by
 default), and the visitor sees "check your email", as for an email that already has an account.
-The link verifies the address, signs the account in and opens My Account in the language it was
-sent in. Signing in with an unverified email is refused and sends a new link (at most once a
+The link verifies the address together with the account's password. Opened in the browser that
+registered (or that just gave the right password), or signed in as the account, it takes one click:
+the address is verified, the account signed in, and the visitor goes on to where they were going, else
+My Account, in the language the link was sent in. Opened anywhere else, such as on another phone or in
+a mail app's own browser, it verifies nothing yet: the page asks for the password (`auth.verify-password`,
+at `/account/verify?opened=1`), and giving it finishes the job. Who doesn't know the password, or didn't
+make the account, is offered a sign-in code or a new password there. Signing in with an unverified email is refused and sends a new link (at most once a
 minute); `/account/verify` (`sunrice.account.verification.notice`) asks for one: a guest enters their email, a
 signed-in account still to verify sees where the link went and can send it again. An expired or
 used link leads there too, saying so.
 
-An email is verified when the user's `email_verified_at` is set: by its link, by a password reset
-(the reset link proves the address too), or by staff. Changing the email invalidates the old links.
+An email is verified when the user's `email_verified_at` is set: by its link with the password, by a
+sign-in code, by Google (for the address Google vouches for), by a password reset (the reset link proves
+the address too), or by staff. Changing the email invalidates the old links.
 
 ```php
 use Sunrice\Account\Auth\Verification;
@@ -717,18 +731,28 @@ Verification::verified($user);
 Verification::url($user, 'en');   // a fresh signed link
 ```
 
-Staff while the site shares the admin's guard, and locked accounts, are verified by their link but
-not signed in by it.
+Staff while the site shares the admin's guard are verified by their link and password but not signed in
+by them. A locked account is neither verified nor signed in.
+
+A theme can replace the password page like any other: copy `auth/verify-password`. Keep its form's
+`email` and `password` fields and the route it posts to (the sign-in's, with its limits and captcha).
+Copies of `auth/login`, `auth/verify` and the other pages need no change.
 
 ### Keeping accounts safe
 
 - **Taking back an unverified account.** Anyone can register with an address that isn't theirs; the
   account stays unverified. When the address's owner later signs in with an emailed code or with
-  Google, which prove the address, that account's password is cleared and its other sessions end
-  before it's verified, so whoever made it keeps no way in. The owner can then choose a password
+  Google, which prove the address, that account's password is cleared, and its other sessions and the
+  Google sign-ins of another address end before it's verified, so whoever made it keeps no way in. A
+  password reset does the same, with the new password in place of the old. The owner can then choose a password
   on the profile page.
-- **The verification link** signs in only the first time, and never over someone already signed
-  in: opened again, or by someone else, it verifies and sends them to sign in.
+- **The verification link** proves the inbox, not who chose the password, so it verifies only together
+  with the password. A browser where the right password was just given (registering, or a sign-in
+  refused only because the address isn't verified) keeps a note of it in its session
+  (`Auth\VerificationProof`): the account and a keyed hash of its address and current password, never the
+  password. It lasts no longer than a link, ends once used, at signing out, when the password or address
+  changes and when the account is locked or signed out everywhere, and is never a sign-in. The link signs in only the first time, and
+  never over someone signed in: they are asked to sign out and open it again.
 - **Ending sessions.** A locked account (the panel's security page) is signed out of the site on
   its next account page, and so is every session that signed in before "Sign out everywhere".
   Changing or resetting the password does that to the account's other sessions (`sunrice.account.auth`

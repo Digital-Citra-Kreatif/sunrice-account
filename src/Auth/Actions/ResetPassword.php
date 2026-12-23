@@ -16,10 +16,12 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Timebox;
 use Illuminate\Validation\ValidationException;
+use Sunrice\Account\Auth\GoogleLinks;
 use Sunrice\Account\Auth\PasswordRules;
 use Sunrice\Account\Auth\Passwords;
 use Sunrice\Account\Auth\SignInTime;
 use Sunrice\Account\Auth\Users;
+use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\PasswordReset;
 use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Support\FieldNames;
@@ -50,10 +52,11 @@ final class ResetPassword
 
     /**
      * @param  array<array-key, mixed>  $input  token, email, password, password_confirmation
+     * @return bool whether Google sign-ins of another address ended with the old password
      *
      * @throws ValidationException
      */
-    public function handle(array $input): void
+    public function handle(array $input): bool
     {
         $data = PasswordRules::mismatchUnderConfirmation(Validator::make($input, [
             'token' => ['required', 'string'],
@@ -73,7 +76,7 @@ final class ResetPassword
         }, 200_000);
         if (! $account instanceof Authenticatable) {
             if (self::justDone($input)) {
-                return;
+                return false;
             }
             throw ValidationException::withMessages(['token' => __('account::auth.reset.invalid')]);
         }
@@ -84,13 +87,14 @@ final class ResetPassword
         $email = Users::normalizeEmail(Input::string($data, 'email'));
         $token = Input::string($data, 'token');
         $password = Input::string($data, 'password');
-        $status = DB::connection($account->getConnectionName())->transaction(function () use ($account, $email, $token, $password): mixed {
+        $googleEnded = false;
+        $status = DB::connection($account->getConnectionName())->transaction(function () use ($account, $email, $token, $password, &$googleEnded): mixed {
             // One reset at a time per account: the token is read (and deleted) after this lock.
             $account->newQuery()->whereKey($account->getKey())->lockForUpdate()->first();
 
             return Passwords::broker()->reset(
                 ['email' => $email, 'token' => $token, 'password' => $password],
-                function (mixed $user, string $password): void {
+                function (mixed $user, string $password) use (&$googleEnded): void {
                     if (! $user instanceof Model || ! $user instanceof Authenticatable) {
                         return;
                     }
@@ -99,6 +103,10 @@ final class ResetPassword
                         'remember_token' => Str::random(60),
                     ])->save();
                     Profile::forUser($user)->forceFill(['password_set' => true])->save();
+                    if (! Verification::verified($user)) {
+                        // The address is proven just now: the Google sign-ins of another one end too.
+                        $googleEnded = GoogleLinks::endOthers($user);
+                    }
                     // Every session ends: one someone else holds, who may be why the password was reset.
                     app(SignInTime::class)->signOutEverywhere($user);
                     event(new PasswordReset($user));
@@ -112,10 +120,10 @@ final class ResetPassword
             // store's sign-up bonus) fires once for an account that hadn't been.
             app(VerifyEmail::class)->handle($account, Profile::forUser($account)->locale ?? app()->getLocale());
 
-            return;
+            return $googleEnded;
         }
         if (self::justDone($input)) {
-            return;
+            return false;
         }
 
         throw ValidationException::withMessages(['token' => __('account::auth.reset.invalid')]);
