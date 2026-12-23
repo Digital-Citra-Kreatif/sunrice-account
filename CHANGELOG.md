@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.15 (2026-12-24)
+
 - **Security: staff's and a customer's sign-ins in one browser session are kept apart.** They
   shared the time that "Sign out everywhere" (and a new password) is checked against, so ending one's
   sign-ins didn't always last. The site now has a sign-in time of its own. Locked accounts stayed locked before too. While the site shares the
