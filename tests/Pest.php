@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\Tests\AdminOnly\AdminOnlyTestCase;
 use Sunrice\Account\Tests\TestCase;
 use Workbench\App\Models\User;
 
 uses(TestCase::class)->in('Feature');
+uses(AdminOnlyTestCase::class)->in('AdminOnly');
 
 /** A site user (no roles), verified unless said otherwise. */
 function siteUser(array $attributes = []): User

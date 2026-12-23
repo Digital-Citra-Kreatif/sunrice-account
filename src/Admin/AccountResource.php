@@ -21,6 +21,7 @@ use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Profiles\Actions\AnonymizeAccount;
 use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\Support\Locales;
 use Sunrice\Admin\Panel;
 use Sunrice\Admin\Resources\Forms\CheckboxList;
 use Sunrice\Admin\Resources\Forms\Form;
@@ -36,7 +37,6 @@ use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\SecurityLog;
 use Sunrice\Admin\Support\Card;
 use Sunrice\Admin\Users\PermissionRank;
-use Sunrice\Cms\Support\Locales;
 
 /**
  * Administration → Accounts: the site's accounts (users who don't open the

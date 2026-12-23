@@ -6,6 +6,7 @@ use Spatie\Permission\Models\Role;
 use Sunrice\Account\AccountPlugin;
 use Sunrice\Admin\Actions\Permissions\SeedRoles;
 use Sunrice\Admin\Panel;
+use Sunrice\Cms\CmsPlugin;
 
 it('declares the account permissions', function () {
     expect(app(Panel::class)->getPermissions())->toHaveKey('account.settings.accounts');
@@ -25,3 +26,15 @@ it('keeps members out of the admin', function () {
 
     $this->actingAs($user, 'web')->get('/admin')->assertForbidden();
 });
+
+it('registers after the CMS, whichever the app adds first', function (array $plugins) {
+    $panel = array_reduce($plugins, fn (Panel $panel, string $plugin): Panel => $panel->plugin($plugin::make()), Panel::make());
+    app()->instance(Panel::class, $panel);
+    $panel->boot();
+
+    $permissions = array_keys($panel->getPermissions());
+    expect(array_search('account.settings.accounts', $permissions, true))->toBeGreaterThan(array_search('cms.entries.view', $permissions, true));
+})->with([
+    'CMS first' => [[CmsPlugin::class, AccountPlugin::class]],
+    'accounts first' => [[AccountPlugin::class, CmsPlugin::class]],
+]);

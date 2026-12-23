@@ -5,8 +5,13 @@
          colors="true"
          cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="Sunrice Account Test Suite">
+        <testsuite name="CMS">
             <directory>tests</directory>
+            <exclude>tests/AdminOnly</exclude>
+        </testsuite>
+        <!-- Without the CMS on the panel. CI also runs it with sunrice/cms out of vendor. -->
+        <testsuite name="Admin only">
+            <directory>tests/AdminOnly</directory>
         </testsuite>
     </testsuites>
     <php>

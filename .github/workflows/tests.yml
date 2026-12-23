@@ -83,3 +83,23 @@ jobs:
 
       - name: Test
         run: composer test
+
+  # The package on sunrice/admin alone: sunrice/cms isn't installed at all.
+  admin-only:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, sqlite3, pdo_sqlite, gd, intl
+
+      - name: Install dependencies without the CMS
+        run: |
+          composer remove --dev sunrice/cms --no-interaction
+          test ! -e vendor/sunrice/cms
+
+      - name: Test
+        run: composer test -- --testsuite="Admin only"

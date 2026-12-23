@@ -12,7 +12,7 @@ use Sunrice\Admin\Users\UserResource;
  * Administration → Accounts instead. A plugin can't change the panel's
  * Users screen, so the app's panel provider chooses this one:
  *
- *     $panel->userResource(AccountUserResource::class)->plugin(CmsPlugin::make())->plugin(AccountPlugin::make());
+ *     $panel->userResource(AccountUserResource::class)->plugin(AccountPlugin::make());
  *
  * Without it, Users lists site accounts too. Extend it to change the form
  * or the list (see the panel's docs, "Users and roles").

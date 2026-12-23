@@ -1,7 +1,7 @@
 # Working on Sunrice Account
 
-`sunrice/account` (namespace `Sunrice\Account\`, plugin id `account`) gives a Sunrice CMS site
-accounts: registration, sign-in, password reset, email verification, a My Account area other
+`sunrice/account` (namespace `Sunrice\Account\`, plugin id `account`) gives a Sunrice site,
+with or without the CMS, accounts: registration, sign-in, password reset, email verification, a My Account area other
 plugins extend, account emails, roles and an account settings page other plugins can take over.
 It is the foundation of sunrice-commerce's customer accounts. `PLAN.md` is the source of truth for
 scope, structure and order; read it before starting a task.
@@ -13,6 +13,9 @@ scope, structure and order; read it before starting a task.
   `sunrice/cms`). Missing something? Propose it for Sunrice in the PR instead of reaching in.
 - This package never uses `Sunrice\Commerce` or any other plugin built on it (`tests/Arch`).
   Plugins extend it through the `Account` API and its events.
+- The CMS is optional. `Support\Cms::registered()` is the only place that decides whether the site has
+  it, and only `Support\Locales` and the page cache hook in `AccountServiceProvider` use its classes
+  (`tests/Arch`). What works without it is tested in `tests/AdminOnly`.
 - No feature detection (`method_exists`, reflection) between packages: state versions in
   `composer.json`.
 - Security by default: every route and page declares what guards it; validate all input, escape
@@ -40,6 +43,7 @@ scope, structure and order; read it before starting a task.
 
 ```bash
 composer test      # Pest
+composer test -- --testsuite="Admin only"   # without the CMS on the panel (CI: without the package too)
 composer lint      # Pint (test mode)
 composer format    # Pint (fix)
 composer analyse   # Larastan

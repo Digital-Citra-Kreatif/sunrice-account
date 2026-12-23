@@ -23,9 +23,11 @@ use Sunrice\Account\Listeners\NotifyStaffOfRegistration;
 use Sunrice\Account\Listeners\SendWelcomeEmail;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Site\AccountPageCache;
+use Sunrice\Account\Support\Locales;
 use Sunrice\Admin\Events\SettingsSaved;
 use Sunrice\Admin\Panel;
 use Sunrice\Admin\Support\PackageConfig;
+use Sunrice\Cms\Site\PageCache;
 
 /**
  * Site accounts: the `account` guard, the settings, the profiles table,
@@ -48,6 +50,7 @@ final class AccountServiceProvider extends PackageServiceProvider
     {
         // Keys added in later versions reach apps that published an older copy of the config file.
         PackageConfig::merge($this->app, __DIR__.'/../config/sunrice-account.php', 'sunrice-account');
+        config([Locales::APP_LOCALE => config('app.locale')]);
 
         $this->app->singleton(Account::class);
         $this->app->singleton(AccountRoutes::class);
@@ -89,7 +92,8 @@ final class AccountServiceProvider extends PackageServiceProvider
             }
         });
 
-        AccountPageCache::register();
+        // Runs only when the CMS makes its page cache: without the CMS nothing of it is loaded.
+        $this->callAfterResolving(PageCache::class, fn (PageCache $cache): PageCache => $cache->skipWhen(AccountPageCache::skips(...)));
 
         Event::listen([Registered::class, Verified::class], SendWelcomeEmail::class);
         Event::listen(Registered::class, NotifyStaffOfRegistration::class);

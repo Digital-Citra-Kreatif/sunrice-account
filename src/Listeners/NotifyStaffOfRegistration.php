@@ -9,7 +9,7 @@ use Sunrice\Account\Emails\EmailSettings;
 use Sunrice\Account\Events\Registered;
 use Sunrice\Account\Notifications\NewRegistrationNotification;
 use Sunrice\Account\Support\Input;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 
 /**
  * Tells staff of a new account: the users with the email's roles, and

@@ -21,10 +21,10 @@ use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Support\FieldNames;
+use Sunrice\Account\Support\Locales;
 use Sunrice\Account\View\Layout;
 use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\Captcha;
-use Sunrice\Cms\Support\Locales;
 
 /** Email verification: the link, and asking for a new one. */
 final class VerificationController

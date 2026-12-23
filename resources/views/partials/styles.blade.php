@@ -9,7 +9,7 @@
     the package's own layout is only a centring frame. All directional spacing
     is logical (block/inline), so the pages mirror in RTL languages.
 --}}
-<style nonce="{{ cms_nonce() }}">
+<style nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     /* The tokens, for any layout: the package's own and a theme's (which sets its own over them, on :root or below).
        Dark colours only in the package's layout: a theme decides its own scheme.
        --account-danger reads at AA (4.5:1 and more) on --account-card, --account-bg and --account-danger-bg. */
