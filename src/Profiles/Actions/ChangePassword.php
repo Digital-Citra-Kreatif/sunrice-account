@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\PasswordRules;
+use Sunrice\Account\Auth\SignInTime;
 use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Events\PasswordChanged;
 use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\Support\Input;
-use Sunrice\Admin\Security\AccountGuard;
 
 /**
  * Changes an account's password from its profile page: the current one
@@ -48,10 +48,9 @@ final class ChangePassword
         $user->forceFill(['password' => Hash::make(Input::string($data, 'password')), 'remember_token' => Str::random(60)])->save();
         $profile->forceFill(['password_set' => true])->save();
         // Every other session ends (one someone else holds too); this one stays.
-        app(AccountGuard::class)->signOutEverywhere($user, false);
-        if (request()->hasSession()) {
-            request()->session()->put(AccountGuard::LOGIN_AT, now()->getTimestamp());
-        }
+        $signIn = app(SignInTime::class);
+        $signIn->signOutEverywhere($user);
+        $signIn->start();
         event(new PasswordChanged($user));
     }
 }

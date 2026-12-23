@@ -18,12 +18,12 @@ use Illuminate\Support\Timebox;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\PasswordRules;
 use Sunrice\Account\Auth\Passwords;
+use Sunrice\Account\Auth\SignInTime;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Events\PasswordReset;
 use Sunrice\Account\Profiles\Models\Profile;
 use Sunrice\Account\Support\FieldNames;
 use Sunrice\Account\Support\Input;
-use Sunrice\Admin\Security\AccountGuard;
 
 /**
  * Sets a new password with a reset link's token. The link proves the
@@ -100,7 +100,7 @@ final class ResetPassword
                     ])->save();
                     Profile::forUser($user)->forceFill(['password_set' => true])->save();
                     // Every session ends: one someone else holds, who may be why the password was reset.
-                    app(AccountGuard::class)->signOutEverywhere($user, false);
+                    app(SignInTime::class)->signOutEverywhere($user);
                     event(new PasswordReset($user));
                 },
             );

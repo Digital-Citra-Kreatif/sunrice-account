@@ -73,6 +73,12 @@ Accounts sign in on the `account` session guard (`sunrice-account.auth.guard`). 
 separate sessions. Members have no admin permissions, and the admin requires `sunrice.access`, so
 they never get in.
 
+Staff and an account can be signed in in one browser session. Each guard has its own sign-in time
+there, so ending one's sign-ins ("Sign out everywhere", a new password) ends only theirs, whatever the
+other does next. The account's is under the session key `sunrice.logins_at.{guard}`, the admin's under
+`AccountGuard::LOGIN_AT`. `AccountGuard::sessionAllowed()` is about the admin's: put your own pages for
+accounts behind `sunrice.account.auth`, which checks the account's.
+
 Setting `sunrice-account.auth.guard` to the panel's guard shares one session between the site and
 the admin. `SiteGuard::sharesPanelGuard()` tells you when that's the case.
 

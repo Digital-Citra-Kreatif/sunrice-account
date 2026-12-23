@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Account;
 
+use Illuminate\Auth\Events\Login;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -13,7 +14,6 @@ use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Events\DeletionRequested;
 use Sunrice\Account\Events\Registered;
-use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Events\Verified;
 use Sunrice\Account\Http\Middleware;
 use Sunrice\Account\Listeners\ClearRouteCache;
@@ -99,7 +99,7 @@ final class AccountServiceProvider extends PackageServiceProvider
         Event::listen(Registered::class, NotifyStaffOfRegistration::class);
         Event::listen(DeletionRequested::class, NotifyStaffOfDeletionRequest::class);
         Event::listen(SettingsSaved::class, ClearRouteCache::class);
-        Event::listen(SignedIn::class, MarkSessionStart::class);
+        Event::listen(Login::class, MarkSessionStart::class);
         // A user deleted outright takes their profile, Google links and reset token along.
         $this->app->booted(fn () => Profiles\Listeners\ForgetDeletedUser::register());
 
