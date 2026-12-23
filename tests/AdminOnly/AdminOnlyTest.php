@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Vite;
 use Spatie\Honeypot\Honeypot;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Facades\Account;
@@ -190,3 +191,15 @@ it('uses the app\'s own layout when it names one', function () {
 
     $this->get('/account/login')->assertOk()->assertSee('class="our-app"', false)->assertSee('account-auth');
 });
+
+it('never gives a self-registered account staff access', function (string $way) {
+    Role::findOrCreate('member', 'web')->givePermissionTo(Permission::findOrCreate(Panel::ACCESS, 'web'));
+    Role::findOrCreate('club', 'web')->givePermissionTo(Permission::findOrCreate('club.lounge.enter', 'web'));
+    Role::findOrCreate('super-admin', 'web');
+    accountSettings(['defaultRoles' => ['member', 'club', 'super-admin']]);
+
+    $user = registerThrough($way);
+
+    expect($user->getRoleNames()->all())->toBe(['club']);
+    $this->actingAs($user, 'web')->get('/admin')->assertForbidden();
+})->with(['form', 'code', 'google']);

@@ -22,7 +22,7 @@ php artisan account:install
 | --- | --- | --- |
 | User model | It lacks spatie's `HasRoles` or Laravel's `Notifiable` | |
 | Tables | The users table lacks `name`, `email`, `password`, `email_verified_at` or `remember_token`; the account tables aren't migrated | |
-| Roles of new accounts | One of them has permissions | One of them doesn't exist yet |
+| Roles of new accounts | One of them isn't given, because it is the super admin role or has staff permissions (with how many registered accounts already have it) | One of them doesn't exist yet |
 | Sign in with Google | | On, without credentials |
 | Email | | The mailer is `log` or `array`, or isn't set up: no verification link, password link or code arrives |
 | Guard | | The site shares the admin's guard |
@@ -102,7 +102,7 @@ Account::settings()->fill(['verifyEmail' => false])->save();
 | `registration` | `true` | Visitors can create an account |
 | `revealExistingEmail` | `false` | Registering with an email that has an account says so, with Sign in and reset links, instead of emailing its owner: see [An email that already has an account](#an-email-that-already-has-an-account) |
 | `verifyEmail` | `true` | New accounts confirm their email before signing in |
-| `defaultRoles` | `['member']` | Roles new accounts get: only roles without permissions, never super admins or administrators |
+| `defaultRoles` | `['member']` | Roles new accounts get: only roles without staff permissions, see [Roles of new accounts](#roles-of-new-accounts) |
 | `path` | `''` | The account address prefix, over `paths.prefix`. Saving a new one clears the route cache |
 | `phone` | `'optional'` | The phone number at registration: `off`, `optional` or `required` |
 | `marketingConsent` | `true` | Offer the "news and offers" checkbox |
@@ -516,6 +516,29 @@ the account it finds.
 
 New accounts get the default roles (`defaultRoles`) and a profile with their phone,
 language and marketing consent.
+
+### Roles of new accounts
+
+Someone who registers never gets staff access from the default roles, however they register (the form,
+an emailed code, Google). A role is left out when it
+
+- is the super admin role (`sunrice-admin.super_admin_role`), or
+- has a permission of the panel (`sunrice.…`, such as `sunrice.access`) or of a plugin on it (`cms.…`,
+  `commerce.…`), also through a wildcard permission when spatie's are on, or
+- has a permission marked with `$panel->privilegedPermissions()`, or
+- doesn't exist yet, and `$panel->defaultRole()` declares it with any of these.
+
+Your app's own permissions (`club.lounge.enter`) are fine: give members what the site checks. Mark
+those that are for staff with `$panel->privilegedPermissions('payouts.*')`.
+
+The account is still created, without that role. The log has a warning with the role and the reason,
+`account:check` fails, and Settings → Accounts says so beside the role. That page never lets you add
+such a role; one saved before stays, not given, until you untick it.
+
+Accounts that already have a role keep it. **Giving a role staff permissions makes staff of everyone
+who has it**, so give staff a role of their own. When a default role gains such a permission,
+`account:check` fails and says how many registered accounts have the role. It checks the roles that
+are default now, so look before you choose another.
 
 ### Passwords
 
