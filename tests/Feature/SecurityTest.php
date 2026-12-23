@@ -47,14 +47,14 @@ it('signs out a locked account\'s site session, and sessions from before "Sign o
 it('ends other sessions when the password changes, keeping this one', function () {
     $user = siteUser();
     // Another device signed in earlier.
-    $this->actingAs($user, 'account')->withSession([AccountGuard::LOGIN_AT => now()->getTimestamp()]);
+    $this->actingAs($user, 'account')->withSession(['sunrice.logins_at.account' => now()->getTimestamp()]);
     $this->travel(2)->seconds();
 
     $this->put('/account/profile/password', ['current_password' => 'secret-pass', 'password' => 'New-Correct-Horse-9', 'password_confirmation' => 'New-Correct-Horse-9'])->assertSessionHasNoErrors();
     $this->get('/account/profile')->assertOk();
 
     // A session that signed in before the change no longer gets in.
-    $this->withSession([AccountGuard::LOGIN_AT => now()->subMinute()->getTimestamp()])->get('/account/profile')->assertRedirect('/account/login');
+    $this->withSession(['sunrice.logins_at.account' => now()->subMinute()->getTimestamp()])->get('/account/profile')->assertRedirect('/account/login');
 });
 
 it('checks the current password before saying an address is taken, and stops after five tries', function () {

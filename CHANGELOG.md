@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- **Security: staff's and a customer's sign-ins in one browser session are kept apart.** They
+  shared the time that "Sign out everywhere" (and a new password) is checked against, so ending one's
+  sign-ins didn't always last. The site now has a sign-in time of its own. Locked accounts stayed locked before too. While the site shares the
+  admin's guard nothing changes: that is one sign-in.
+- "Keep me signed in" brings a customer back after an earlier "Sign out everywhere" or password change:
+  they were asked to sign in again each time their session ended.
+- `sunrice/admin` 0.8.22 or later is required.
+
+**Upgrading**: update the Sunrice packages together:
+
+```bash
+composer update "sunrice/*" -W
+composer show sunrice/account   # must be this version
+php artisan migrate
+php artisan sunrice:assets
+```
+
+Check the version: with an older `sunrice/admin` or `sunrice/cms` installed, `composer update
+sunrice/account` (with `-W` too, when the app has the CMS) keeps the old version and reports no error.
+The last two commands are Sunrice Admin 0.8.22's.
+
+Customers stay signed in, except those who were signed out everywhere or changed or reset their password
+at any time before: they sign in once more. If you used "Sign out everywhere" on a staff account before
+updating, use it once more after.
+
 ## 0.3.14 (2026-12-23)
 
 - **Security: default roles never give a new account staff access.** A default role (Settings →

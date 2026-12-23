@@ -10,15 +10,15 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Sunrice\Account\Auth\SignInTime;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\Verified;
 use Sunrice\Account\Profiles\Models\Profile;
-use Sunrice\Admin\Security\AccountGuard;
 
 /** Marks an account's email verified (from its link, an emailed code or Google). */
 final class VerifyEmail
 {
-    public function __construct(private AccountGuard $accounts) {}
+    public function __construct(private SignInTime $signIn) {}
 
     /**
      * Verifies an email proven by someone signing in with it (an emailed
@@ -36,7 +36,7 @@ final class VerifyEmail
         }
         $user->forceFill(['password' => Hash::make(Str::random(64)), 'remember_token' => Str::random(60)])->save();
         Profile::forUser($user)->forceFill(['password_set' => false])->save();
-        $this->accounts->signOutEverywhere($user, false);
+        $this->signIn->signOutEverywhere($user);
 
         return $this->handle($user, $locale);
     }

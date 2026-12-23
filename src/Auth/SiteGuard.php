@@ -20,6 +20,9 @@ use Sunrice\Admin\Panel;
  */
 final class SiteGuard
 {
+    /** Config key: the guard of the app's own panel. */
+    private const PANEL_GUARD = 'sunrice-account.auth.panel_guard';
+
     public static function name(): string
     {
         $guard = config('sunrice-account.auth.guard');
@@ -39,7 +42,21 @@ final class SiteGuard
      */
     public static function sharesPanelGuard(): bool
     {
-        return self::name() === app(Panel::class)->getGuard();
+        return self::name() === self::panelGuard();
+    }
+
+    /**
+     * The guard of the app's own panel, the staff's (noted by define()):
+     * `app(Panel::class)` may be another panel on that panel's pages.
+     *
+     * @internal
+     */
+    public static function panelGuard(): string
+    {
+        $panel = app(Panel::class);
+        $guard = config(self::PANEL_GUARD);
+
+        return is_string($guard) ? $guard : $panel->getGuard();
     }
 
     /**
@@ -54,10 +71,11 @@ final class SiteGuard
 
     /**
      * Defines the guard, on the user provider of the panel's guard, unless
-     * config/auth.php defines it already.
+     * config/auth.php defines it already. Called when the app's own panel is made.
      */
     public static function define(Panel $panel): void
     {
+        config([self::PANEL_GUARD => $panel->getGuard()]);
         $name = self::name();
         if (config("auth.guards.{$name}") !== null) {
             return;

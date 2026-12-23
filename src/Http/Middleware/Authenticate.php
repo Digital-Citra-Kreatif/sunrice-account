@@ -8,11 +8,11 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
+use Sunrice\Account\Auth\SignInTime;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Http\Controllers\Auth\Redirects;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
-use Sunrice\Admin\Security\AccountGuard;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class Authenticate
 {
-    public function __construct(private AccountGuard $accounts) {}
+    public function __construct(private SignInTime $signIn) {}
 
     /** Session key of the page a guest was going to (read after signing in). */
     public const INTENDED = 'account.intended';
@@ -41,7 +41,7 @@ final class Authenticate
 
         $guard = SiteGuard::get();
         $user = $guard->user();
-        if ($user !== null && $this->accounts->sessionAllowed($request, $user)) {
+        if ($user !== null && $this->signIn->stands($request, $user)) {
             return $next($request);
         }
         if ($user !== null) {

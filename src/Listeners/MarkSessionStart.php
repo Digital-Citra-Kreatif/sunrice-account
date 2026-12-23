@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Sunrice\Account\Listeners;
 
-use Sunrice\Account\Events\SignedIn;
-use Sunrice\Admin\Security\AccountGuard;
+use Illuminate\Auth\Events\Login;
+use Sunrice\Account\Auth\SignInTime;
+use Sunrice\Account\Auth\SiteGuard;
 
 /**
- * Notes when this session signed in, as the admin's sign-in does: "Sign
- * out everywhere" (and a lock) ends the sessions that signed in before it,
- * on the site too (sunrice.account.auth checks).
+ * Notes when the site's guard signed in (a form, or "Keep me signed in"
+ * bringing someone back), as the admin's sign-in does for its own: "Sign out
+ * everywhere" ends the sessions that signed in before it (sunrice.account.auth
+ * checks).
  */
 final class MarkSessionStart
 {
-    public function handle(SignedIn $event): void
+    public function __construct(private SignInTime $signIn) {}
+
+    public function handle(Login $event): void
     {
-        $request = request();
-        if ($request->hasSession()) {
-            $request->session()->put(AccountGuard::LOGIN_AT, now()->getTimestamp());
+        if ($event->guard === SiteGuard::name()) {
+            $this->signIn->start();
         }
     }
 }

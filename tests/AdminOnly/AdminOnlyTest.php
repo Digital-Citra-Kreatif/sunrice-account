@@ -18,7 +18,9 @@ use Sunrice\Account\Notifications\NewRegistrationNotification;
 use Sunrice\Account\Notifications\ResetPasswordNotification;
 use Sunrice\Account\Notifications\VerifyEmailNotification;
 use Sunrice\Account\Support\Locales;
+use Sunrice\Account\Tests\Browser;
 use Sunrice\Admin\Panel;
+use Sunrice\Admin\Security\AccountGuard;
 use Workbench\App\Models\User;
 
 const ADMIN_ONLY_PASSWORD = 'Correct-Horse-Battery-9';
@@ -203,3 +205,20 @@ it('never gives a self-registered account staff access', function (string $way) 
     expect($user->getRoleNames()->all())->toBe(['club']);
     $this->actingAs($user, 'web')->get('/admin')->assertForbidden();
 })->with(['form', 'code', 'google']);
+
+it('keeps staff\'s and a customer\'s sign-ins in one session apart', function () {
+    config(['session.driver' => 'database', 'auth.defaults.guard' => 'account']);
+    $boss = adminOnlyBoss();
+    $boss->update(['password' => ADMIN_ONLY_PASSWORD]);
+    siteUser(['password' => ADMIN_ONLY_PASSWORD]);
+    $browser = new Browser;
+    $browser->post('/admin/login', ['email' => 'boss@example.com', 'password' => ADMIN_ONLY_PASSWORD])->assertRedirect('/admin');
+    $this->travel(5)->seconds();
+    Browser::elsewhere(fn () => app(AccountGuard::class)->signOutEverywhere($boss, false));
+    $this->travel(5)->seconds();
+
+    $browser->post('/account/login', ['email' => 'ana@example.com', 'password' => ADMIN_ONLY_PASSWORD])->assertRedirect('/account');
+
+    $browser->get('/account/profile')->assertOk();
+    $browser->get('/admin/account')->assertRedirect('/admin/login');
+});
