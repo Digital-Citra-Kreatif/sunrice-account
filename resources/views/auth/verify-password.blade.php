@@ -32,9 +32,13 @@
             {{ $captcha }}
             @if ($hasPassword)
                 <button type="submit" class="account-button account-button--primary">{{ __('account::auth.verify.password.submit') }}</button>
-                <h2 class="account-auth__subtitle">{{ __('account::auth.verify.password.unknown') }}</h2>
             @endif
-            <p class="account-auth__hint">{{ __('account::auth.verify.password.'.($hasPassword ? 'unknown' : 'none').($codes ? '_code' : '_reset')) }}</p>
+            <div class="account-auth__help">
+                @if ($hasPassword)
+                    <h2>{{ __('account::auth.verify.password.unknown') }}</h2>
+                @endif
+                <p class="account-auth__hint">{{ __('account::auth.verify.password.'.($hasPassword ? 'unknown' : 'none').($codes ? '_code' : '_reset')) }}</p>
+            </div>
             @if ($codes)
                 {{-- The same email, without the password. --}}
                 <button type="submit" class="account-button" formaction="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.code.send') }}" formnovalidate>{{ __('account::auth.login.with_code') }}</button>
