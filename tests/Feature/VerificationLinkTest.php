@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Spatie\Permission\Models\Role;
 use Sunrice\Account\Auth\Actions\VerifyEmail;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\SignedIn;
@@ -15,6 +16,8 @@ use Sunrice\Account\Facades\Account;
 use Sunrice\Account\Notifications\LoginCodeNotification;
 use Sunrice\Account\Notifications\VerifyEmailNotification;
 use Sunrice\Account\Tests\Browser;
+use Sunrice\Admin\Actions\Permissions\SyncPermissions;
+use Sunrice\Admin\Panel;
 use Sunrice\Admin\Security\AccountGuard;
 use Workbench\App\Models\User;
 
@@ -290,4 +293,26 @@ it('verifies only the address that was proven, not one changed meanwhile', funct
 
 it('leads a signed-in account with a wrong address to its profile', function () {
     $this->actingAs($this->user, 'account')->get('/account/verify')->assertOk()->assertSee('http://localhost/account/profile', false)->assertSee('Ganti di profil Anda');
+});
+
+it('takes only the password of the link\'s own account', function () {
+    $bo = siteUser(['name' => 'Bo', 'email' => 'bo@example.com', 'password' => 'bo-secret-pass', 'email_verified_at' => null]);
+    $this->get($this->link);
+
+    $this->post('/account/login', ['email' => 'bo@example.com', 'password' => 'bo-secret-pass'])->assertSessionHasErrors('auth');
+
+    expect(isVerified($bo))->toBeFalse()->and(isVerified())->toBeFalse();
+    $this->assertGuest('account');
+});
+
+it('verifies who became staff since, without signing them in to the admin\'s guard', function () {
+    config(['sunrice-account.auth.guard' => 'web']);
+    givePassword();
+    app(SyncPermissions::class)->handle();
+    $this->user->assignRole(Role::findOrCreate('staff', 'web')->givePermissionTo(Panel::ACCESS));
+
+    $this->get($this->link)->assertRedirect('/account/login');
+
+    expect(isVerified())->toBeTrue();
+    $this->assertGuest('web');
 });
