@@ -64,6 +64,7 @@ return [
         'choose' => 'Choose a new password',
         'submit' => 'Save the password',
         'done' => 'Your password is changed. Sign in with it.',
+        'done_google_ended' => 'Your password is changed. Sign in with it: Google sign-in with another address no longer opens this account.',
         'invalid' => 'This link no longer works: it has expired, was already used, or is for another email.',
         'new_link' => 'Ask for a new link',
         'mail' => [
@@ -87,6 +88,7 @@ return [
         'invalid' => 'This link has expired or was already used. Ask for a new one below.',
         'other_account' => 'This link is for another account. Sign out, then open the link again.',
         'unproven' => 'Your address :email isn\'t verified yet. Open the link we emailed to it, or change the address in your profile.',
+        'google_ended' => 'Your address is verified. Google sign-in with another address no longer opens this account.',
         'change' => 'Wrong address? Change it in your profile',
         'password' => [
             'title' => 'One more step',

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Facades\Account;
+use Sunrice\Account\Notifications\LoginCodeNotification;
 use Workbench\App\Models\User;
 
-/* Google verifies the address it vouches for now, and no other. */
+/* Google verifies the address it vouches for now; proving an address ends the sign-ins that belong to another. */
 
 beforeEach(function () {
     Notification::fake();
@@ -34,6 +36,22 @@ function changesAddress(string $email = 'gita.new@example.com'): void
 function googleLinks(User $user): array
 {
     return DB::table('account_social_accounts')->where('user_id', $user->id)->orderBy('id')->pluck('provider_id')->all();
+}
+
+function provesAddress(string $way, User $user): void
+{
+    $email = $user->fresh()->email;
+    if ($way === 'code') {
+        test()->post('/account/login/code', ['email' => $email]);
+        $code = Notification::sent($user, LoginCodeNotification::class)->last()->code;
+        test()->post('/account/login/code/check', ['code' => $code])->assertRedirect('/account');
+    } elseif ($way === 'reset') {
+        $token = Password::broker()->createToken($user->fresh());
+        test()->post('/account/reset-password', ['token' => $token, 'email' => $email, 'password' => 'New-Correct-Horse-9', 'password_confirmation' => 'New-Correct-Horse-9'])->assertRedirect('/account/login');
+    } else {
+        googleReturns($email, id: 'g-2');
+        test()->get(startGoogleLogin())->assertRedirect('/account');
+    }
 }
 
 it('verifies by Google only the address Google vouches for', function () {
@@ -91,3 +109,39 @@ it('follows an address changed at Google itself', function () {
     $this->assertAuthenticatedAs($user, 'account');
     expect(Verification::verified($user->fresh()))->toBeTrue()->and(googleLinks($user))->toBe(['g-1']);
 });
+
+it('ends a Google sign-in of another address once the address is proven', function (string $way) {
+    $user = googleCustomer();
+    changesAddress();
+    $this->post('/account/logout');
+
+    provesAddress($way, $user);
+
+    expect(Verification::verified($user->fresh()))->toBeTrue()
+        ->and(googleLinks($user))->toBe($way === 'google' ? ['g-2'] : []);
+    if ($way === 'google') {
+        $this->post('/account/logout');
+    } else {
+        expect(session('account.status'))->toContain('Google');
+        auth('account')->logout();
+    }
+
+    googleReturns();
+    $this->get(startGoogleLogin());
+    expect(auth('account')->id())->not->toBe($user->id);
+})->with(['code', 'reset', 'google']);
+
+it('keeps the Google sign-in of the same address, and of an address already verified', function (string $way) {
+    $user = googleCustomer();
+    $this->post('/account/logout');
+    // Already verified: the usual customer.
+    provesAddress($way, $user);
+    expect(googleLinks($user))->toBe(['g-1'])->and((string) session('account.status'))->not->toContain('Google');
+
+    // Waiting to be verified, with Google's own address.
+    auth('account')->logout();
+    $user->forceFill(['email_verified_at' => null])->save();
+    $this->travel(61)->seconds();
+    provesAddress($way, $user);
+    expect(googleLinks($user))->toBe(['g-1'])->and((string) session('account.status'))->not->toContain('Google');
+})->with(['code', 'reset']);

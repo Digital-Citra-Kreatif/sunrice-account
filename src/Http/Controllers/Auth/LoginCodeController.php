@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\Actions\CreateProvenAccount;
 use Sunrice\Account\Auth\Actions\VerifyEmail;
+use Sunrice\Account\Auth\GoogleLinks;
 use Sunrice\Account\Auth\LoginCodes;
 use Sunrice\Account\Auth\SignInHandoff;
 use Sunrice\Account\Auth\SiteGuard;
@@ -123,6 +124,7 @@ final class LoginCodeController
             throw $incorrect;
         }
         $user = Users::findByEmail($pending['email']);
+        $googleEnded = false;
         if ($user !== null && (SiteGuard::refusesStaff($user) || $accounts->isLocked($user))) {
             throw $incorrect;
         }
@@ -135,7 +137,8 @@ final class LoginCodeController
             $method = 'registration';
         } else {
             // The code proves the address: an unverified account with it loses what someone else may have set.
-            $verify->claim($user, app()->getLocale());
+            $googleEnded = GoogleLinks::hasOthers($user);
+            $googleEnded = $verify->claim($user, app()->getLocale()) && $googleEnded;
             $method = 'code';
         }
 
@@ -148,7 +151,11 @@ final class LoginCodeController
         event(new SignedIn($user, $method, $remember));
 
         $target = Redirects::afterSignIn($request);
-        $status = $method === 'registration' ? __('account::auth.register.welcome') : null;
+        $status = match (true) {
+            $method === 'registration' => __('account::auth.register.welcome'),
+            $googleEnded => __('account::auth.verify.google_ended'),
+            default => null,
+        };
         SignInHandoff::finish($from, $proof, $user, $request->session()->getId(), $target, is_string($status) ? $status : null);
         $to = redirect()->to($target);
 

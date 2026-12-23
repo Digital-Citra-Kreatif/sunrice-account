@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Sunrice\Account\Auth\GoogleLinks;
 use Sunrice\Account\Auth\SignInTime;
 use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Events\Verified;
@@ -24,8 +25,9 @@ final class VerifyEmail
      * Verifies an email proven by someone signing in with it (an emailed
      * code, Google), without the account's password. An unverified
      * account may have been made by someone else with that address and a
-     * password of their choosing, before its owner came: its password and
-     * every other session end first, so they can't keep a way in.
+     * password of their choosing, before its owner came: its password,
+     * the Google sign-ins of another address and every other session end
+     * first, so they can't keep a way in.
      *
      * @return bool whether it was verified just now
      */
@@ -36,6 +38,7 @@ final class VerifyEmail
         }
         $user->forceFill(['password' => Hash::make(Str::random(64)), 'remember_token' => Str::random(60)])->save();
         Profile::forUser($user)->forceFill(['password_set' => false])->save();
+        GoogleLinks::endOthers($user);
         $this->signIn->signOutEverywhere($user);
 
         return $this->handle($user, $locale);

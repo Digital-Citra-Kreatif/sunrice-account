@@ -61,6 +61,10 @@ final class SignInWithGoogle
         $own = $user->getAttribute('email');
         if ($verified && is_string($own) && Users::normalizeEmail($own) === $email) {
             // The account's address, proven by Google: an unverified account with it loses what someone else may have set.
+            if ($linked !== null) {
+                // Changed at Google too: the link is this address's now.
+                DB::table(self::TABLE)->where('provider', 'google')->where('provider_id', $id)->update(['email' => $email, 'updated_at' => now()]);
+            }
             $this->verify->claim($user, $locale);
         }
 

@@ -63,6 +63,7 @@ return [
         'choose' => 'Pilih kata sandi baru',
         'submit' => 'Simpan kata sandi',
         'done' => 'Kata sandi Anda sudah diganti. Masuklah dengannya.',
+        'done_google_ended' => 'Kata sandi Anda sudah diganti. Masuklah dengannya. Masuk dengan akun Google beralamat lain tidak lagi membuka akun ini.',
         'invalid' => 'Tautan ini tidak berlaku lagi: sudah kedaluwarsa, sudah dipakai, atau untuk email lain.',
         'new_link' => 'Minta tautan baru',
         'mail' => [
@@ -86,6 +87,7 @@ return [
         'invalid' => 'Tautan ini sudah kedaluwarsa atau sudah dipakai. Minta tautan baru di bawah.',
         'other_account' => 'Tautan ini untuk akun lain. Keluarlah dulu, lalu buka lagi tautannya.',
         'unproven' => 'Alamat Anda :email belum terverifikasi. Buka tautan yang kami kirim ke alamat itu, atau ganti alamatnya di profil Anda.',
+        'google_ended' => 'Alamat Anda sudah terverifikasi. Masuk dengan akun Google beralamat lain tidak lagi membuka akun ini.',
         'change' => 'Alamatnya salah? Ganti di profil Anda',
         'password' => [
             'title' => 'Satu langkah lagi',

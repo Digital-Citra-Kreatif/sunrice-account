@@ -25,8 +25,8 @@ final class ResetPasswordController
 
     public function store(Request $request, ResetPassword $reset): RedirectResponse
     {
-        $reset->handle($request->only(['token', 'email', 'password', 'password_confirmation']));
+        $googleEnded = $reset->handle($request->only(['token', 'email', 'password', 'password_confirmation']));
 
-        return redirect()->to(AccountRoutes::url('sunrice.account.login'))->with('account.status', __('account::auth.reset.done'));
+        return redirect()->to(AccountRoutes::url('sunrice.account.login'))->with('account.status', __($googleEnded ? 'account::auth.reset.done_google_ended' : 'account::auth.reset.done'));
     }
 }
