@@ -28,6 +28,7 @@
             <button type="submit" class="account-button account-button--primary">{{ $email ? __('account::auth.verify.resend') : __('account::auth.verify.send') }}</button>
         </form>
         @if ($email)
+            <p class="account-auth__alt"><a href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.profile') }}">{{ __('account::auth.verify.change') }}</a></p>
             <form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.logout') }}" class="account-auth__alt">
                 @csrf
                 <button type="submit" class="account-link">{{ __('account::auth.logout') }}</button>

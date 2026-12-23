@@ -12,6 +12,7 @@ use Sunrice\Account\Auth\Actions\RegisterAccount;
 use Sunrice\Account\Auth\Actions\SendVerificationLink;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Throttle;
+use Sunrice\Account\Auth\VerificationProof;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
@@ -31,7 +32,7 @@ final class RegisterController
         return AuthPage::view($request, 'register');
     }
 
-    public function store(Request $request, AccountSettings $settings, RegisterAccount $register, SendVerificationLink $verification): RedirectResponse
+    public function store(Request $request, AccountSettings $settings, RegisterAccount $register, SendVerificationLink $verification, VerificationProof $proof): RedirectResponse
     {
         abort_unless(AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
         try {
@@ -47,6 +48,10 @@ final class RegisterController
             // Back to the registration tab, its errors in its own bag: the sign-in form beside it has
             // the same field names, and "back" is often the sign-in address (the tabs switch in place).
             throw $e->errorBag(FormErrors::REGISTER)->redirectTo(self::formUrl($request));
+        }
+        if ($user === null || $settings->verifyEmail) {
+            // This browser knows the new account's password: its link, opened here, verifies in one click.
+            $proof->passwordGiven($user);
         }
         if ($user === null) {
             return redirect()->to(AccountRoutes::url('sunrice.account.login'))->with('account.status', __('account::auth.register.check_email'));

@@ -145,7 +145,7 @@ it('verifies an email once when two requests verify it at the same time', functi
 it('signs in once when the verification link is opened twice, and the second opening follows it', function () {
     $user = siteUser(['email_verified_at' => null]);
     $url = Verification::url($user, 'id');
-    $this->get('/account');
+    givePassword();
     $id = session()->getId();
 
     $this->withCookie((string) config('session.cookie'), $id)->get($url)->assertRedirect('/account');

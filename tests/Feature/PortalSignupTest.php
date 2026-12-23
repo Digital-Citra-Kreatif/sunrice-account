@@ -104,7 +104,10 @@ it('preserves scoped explicit signup, verification resend and cross-browser chec
     expect($link)->toContain('portal=store');
 
     $this->flushSession();
-    $this->get($link)->assertRedirect('/en/checkout?step=2');
+    $this->get($link)->assertRedirect('/en/account/portal/store/verify?opened=1');
+    $this->get('/en/account/portal/store/verify?opened=1')->assertOk()
+        ->assertSee('/en/account/portal/store/login"', false)->assertSee('/en/account/portal/store/forgot-password');
+    $this->post('/en/account/portal/store/login', ['email' => $user->email, 'password' => 'Correct-Horse-Battery-9'])->assertRedirect('/en/checkout?step=2');
     $this->assertAuthenticatedAs($user, 'account');
     auth('account')->logout();
     $this->get($link)->assertRedirect('/en/account/portal/store/login');

@@ -125,7 +125,10 @@ it('leaves an ended staff sign-in ended, however a customer signs in', function 
         $browser->get('/account/login/google')->assertRedirect();
         $browser->get('/account/login/google/callback?'.http_build_query(['code' => 'google-code', 'state' => session('state')]))->assertRedirect('/account');
     } elseif ($way === 'verification link') {
-        $browser->get(Verification::url(siteUser(['email' => 'new@example.com', 'email_verified_at' => null]), 'id'))->assertRedirect('/account');
+        $link = Verification::url(siteUser(['email' => 'new@example.com', 'password' => SIGN_IN_PASSWORD, 'email_verified_at' => null]), 'id');
+        accountSettings(['verifyEmail' => true]);
+        $browser->post('/account/login', ['email' => 'new@example.com', 'password' => SIGN_IN_PASSWORD])->assertSessionHasErrors('auth');
+        $browser->get($link)->assertRedirect('/account');
     }
 
     expectOnSite();

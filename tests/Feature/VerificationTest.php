@@ -18,6 +18,7 @@ use Sunrice\Admin\Security\AccountGuard;
 it('verifies the email from the link, signs in and opens My Account in the link\'s language', function () {
     Event::fake([Verified::class]);
     $user = siteUser(['email_verified_at' => null]);
+    givePassword();
 
     $this->get(Verification::url($user, 'en'))->assertRedirect('/en/account')->assertSessionHas('account.status');
 
@@ -29,6 +30,8 @@ it('verifies the email from the link, signs in and opens My Account in the link\
 it('emails a link that works', function () {
     Notification::fake();
     $user = siteUser(['email_verified_at' => null]);
+    givePassword();
+    $this->travel(61)->seconds();
 
     $this->post('/account/verify', ['email' => 'ana@example.com'])->assertSessionHas('account.status');
 
@@ -61,17 +64,26 @@ it('verifies staff but doesn\'t sign them in while the site shares the admin\'s 
     $staff = siteUser(['email_verified_at' => null]);
     $staff->assignRole(Role::findOrCreate('staff', 'web')->givePermissionTo(Panel::ACCESS));
 
-    $this->get(Verification::url($staff, 'id'))->assertRedirect('/account/login');
+    $this->get(Verification::url($staff, 'id'))->assertRedirect('/account/verify?opened=1');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors('email');
 
     expect($staff->fresh()->email_verified_at)->not->toBeNull();
     $this->assertGuest('web');
 });
 
-it('doesn\'t sign in a locked account', function () {
+it('neither verifies nor signs in a locked account', function () {
     $user = siteUser(['email_verified_at' => null]);
+    givePassword();
     app(AccountGuard::class)->lock($user, 'test');
 
-    $this->get(Verification::url($user, 'id'))->assertRedirect('/account/login');
+    $this->get(Verification::url($user, 'id'))->assertRedirect('/account/verify?opened=1');
+    $this->post('/account/login', ['email' => 'ana@example.com', 'password' => 'secret-pass'])->assertSessionHasErrors(['auth' => __('account::auth.login.failed')]);
+
+    // Signed in when it was locked: that is over too.
+    $this->flushSession();
+    $this->actingAs($user, 'account')->get(Verification::url($user, 'id'))->assertRedirect('/account/verify?opened=1');
+
+    expect($user->fresh()->email_verified_at)->toBeNull();
     $this->assertGuest('account');
 });
 

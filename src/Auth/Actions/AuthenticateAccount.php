@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Auth\Verification;
+use Sunrice\Account\Auth\VerificationProof;
 use Sunrice\Account\Events\SignedIn;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\View\FormErrors;
@@ -21,7 +22,9 @@ use Sunrice\Admin\Security\AccountGuard;
  * while the site shares the admin's guard (they're told to use the
  * admin's sign-in, which has its own protections), and, once the password
  * is right, an unverified email while verification is required (a new
- * link is sent, at most once a minute).
+ * link is sent, at most once a minute). An unverified account whose
+ * verification link was opened in this browser is verified by the right
+ * password, and signed in.
  */
 final class AuthenticateAccount
 {
@@ -29,6 +32,8 @@ final class AuthenticateAccount
         private AccountGuard $accounts,
         private AccountSettings $settings,
         private SendVerificationLink $verification,
+        private VerifyEmail $verify,
+        private VerificationProof $proof,
     ) {}
 
     /** @throws ValidationException */
@@ -42,11 +47,17 @@ final class AuthenticateAccount
         if ($user === null || ! self::passwordMatches($user, $password) || $this->accounts->isLocked($user)) {
             throw ValidationException::withMessages([FormErrors::FORM => __('account::auth.login.failed')]);
         }
+        if ($this->proof->linked()?->is($user)) {
+            // The link was opened here, and this is the password: both are shown.
+            $this->verify->handle($user, app()->getLocale());
+            $this->proof->forget();
+        }
         if (SiteGuard::refusesStaff($user)) {
             throw ValidationException::withMessages(['email' => __('account::auth.login.staff')]);
         }
         if ($this->settings->verifyEmail && ! Verification::verified($user)) {
             $this->verification->handle($user, app()->getLocale());
+            $this->proof->passwordGiven($user);
 
             throw ValidationException::withMessages([FormErrors::FORM => __('account::auth.verify.required')]);
         }

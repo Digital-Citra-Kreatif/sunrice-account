@@ -6,6 +6,7 @@ use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
+use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Notifications\LoginCodeNotification;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\Tests\AdminOnly\AdminOnlyTestCase;
@@ -19,6 +20,13 @@ uses(AdminOnlyTestCase::class)->in('AdminOnly');
 function siteUser(array $attributes = []): User
 {
     return User::query()->create([...['name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'secret-pass', 'email_verified_at' => now()], ...$attributes]);
+}
+
+/** Types the right password of an unverified account in this browser: refused until its address is verified. */
+function givePassword(string $email = 'ana@example.com', string $password = 'secret-pass'): void
+{
+    test()->post('/account/login', ['email' => $email, 'password' => $password])->assertSessionHasErrors('auth');
+    test()->assertGuest(SiteGuard::name());
 }
 
 /** Saves account settings (Settings → Accounts), as the settings page does: the others keep their values. */

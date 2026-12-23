@@ -83,6 +83,8 @@ it('verifies and signs in once when the verification link is opened twice at onc
     $this->user->forceFill(['email_verified_at' => null])->save();
     $session = $this->browserSession();
     $url = Verification::url($this->user, 'id');
+    // This browser gave the password, refused only because the address isn't verified.
+    $this->race([['method' => 'POST', 'uri' => '/account/login', 'data' => ['email' => 'race@example.com', 'password' => 'secret-pass', '_token' => $session['token']], 'session' => $session['session']]]);
 
     $results = $this->race(array_fill(0, 6, ['method' => 'GET', 'uri' => $url, 'session' => $session['session']]));
 

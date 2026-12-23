@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Account\Auth\Actions;
 
 use Sunrice\Account\Auth\SiteGuard;
+use Sunrice\Account\Auth\VerificationProof;
 use Sunrice\Account\Events\SignedOut;
 
 /**
@@ -20,6 +21,7 @@ final class SignOut
         $guard = SiteGuard::get();
         $user = $guard->user();
         $guard->logout();
+        app(VerificationProof::class)->forget();
         if ($user !== null) {
             event(new SignedOut($user));
         }

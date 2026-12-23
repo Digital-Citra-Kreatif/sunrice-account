@@ -22,7 +22,7 @@ final class VerifyEmail
 
     /**
      * Verifies an email proven by someone signing in with it (an emailed
-     * code, Google) rather than by the verification link. An unverified
+     * code, Google), without the account's password. An unverified
      * account may have been made by someone else with that address and a
      * password of their choosing, before its owner came: its password and
      * every other session end first, so they can't keep a way in.
@@ -45,7 +45,8 @@ final class VerifyEmail
      * Verified once, even when the link is opened twice at the same time:
      * a conditional UPDATE (`email_verified_at IS NULL`) decides which
      * request verified it, and only that one fires the events (the welcome
-     * email).
+     * email). Only the address `$user` was loaded with is verified: one
+     * changed meanwhile isn't the one that was proven.
      *
      * @return bool whether it was verified just now (false when it already was)
      */
@@ -55,11 +56,11 @@ final class VerifyEmail
             return false;
         }
         $now = $user->freshTimestamp();
-        $verified = $user->newQuery()->whereKey($user->getKey())->whereNull('email_verified_at')
+        $verified = $user->newQuery()->whereKey($user->getKey())->where('email', $user->getRawOriginal('email'))->whereNull('email_verified_at')
             ->update(['email_verified_at' => $now]);
         if ($verified === 0) {
-            // Verified meanwhile, by a parallel request.
-            $user->setAttribute('email_verified_at', $user->newQuery()->whereKey($user->getKey())->value('email_verified_at') ?? $now);
+            // Verified meanwhile, by a parallel request (or its address changed: then it isn't).
+            $user->setAttribute('email_verified_at', $user->newQuery()->whereKey($user->getKey())->value('email_verified_at'));
             $user->syncOriginalAttribute('email_verified_at');
 
             return false;

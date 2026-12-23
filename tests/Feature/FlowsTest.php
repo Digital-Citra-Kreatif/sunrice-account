@@ -172,7 +172,8 @@ it('carries where a new account was going in its verification link, for another 
 
     // Opened elsewhere: no session knows about the checkout, the link does.
     $this->flushSession();
-    $this->get($link)->assertRedirect('/checkout');
+    $this->get($link)->assertRedirect('/account/verify?opened=1');
+    $this->post('/account/login', ['email' => 'budi@example.com', 'password' => 'Correct-Horse-Battery-9'])->assertRedirect('/checkout');
     $this->assertAuthenticatedAs($user, 'account');
 });
 

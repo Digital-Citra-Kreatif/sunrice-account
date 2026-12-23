@@ -18,9 +18,15 @@ it('signs in from a verification link once, and never over someone signed in', f
 
     // Someone else, signed in, opens Ana's link: they stay themselves.
     $bo = siteUser(['name' => 'Bo', 'email' => 'bo@example.com']);
-    $this->actingAs($bo, 'account')->get($url)->assertRedirect('/account/login');
+    $this->actingAs($bo, 'account')->get($url)->assertRedirect('/account')
+        ->assertSessionHas('account.error', 'Tautan ini untuk akun lain. Keluarlah dulu, lalu buka lagi tautannya.');
     $this->assertAuthenticatedAs($bo, 'account');
-    expect(Verification::verified($ana->fresh()))->toBeTrue();
+    expect(Verification::verified($ana->fresh()))->toBeFalse();
+    $this->post('/account/logout');
+
+    givePassword();
+    $this->get($url)->assertRedirect('/account');
+    $this->assertAuthenticatedAs($ana, 'account');
     $this->post('/account/logout');
 
     // Already verified: the link no longer signs in.
