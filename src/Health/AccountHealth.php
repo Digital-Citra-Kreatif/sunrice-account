@@ -11,6 +11,7 @@ use Spatie\Permission\Traits\HasRoles;
 use Sunrice\Account\Auth\Google;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Auth\Users;
+use Sunrice\Account\Permissions\SelfRegistrationRoles;
 use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Admin\Panel;
 use Throwable;
@@ -28,7 +29,7 @@ use Throwable;
  */
 final class AccountHealth
 {
-    public function __construct(private AccountSettings $settings, private Panel $panel) {}
+    public function __construct(private AccountSettings $settings, private Panel $panel, private SelfRegistrationRoles $allowed) {}
 
     /** @return list<Check> */
     public function checks(): array
@@ -93,19 +94,23 @@ final class AccountHealth
         if ($names === []) {
             return Check::ok('roles', 'Roles of new accounts', 'None');
         }
-        $guard = $this->panel->getGuard();
-        $existing = [];
-        $privileged = [];
-        foreach (Role::query()->where('guard_name', $guard)->whereIn('name', $names)->withCount('permissions')->get() as $role) {
-            $existing[] = $role->name;
-            if ($role->getAttribute('permissions_count') > 0) {
-                $privileged[] = $role->name;
+        $refused = [];
+        foreach ($names as $name) {
+            $refusal = $this->allowed->refusal($name);
+            if ($refusal !== null) {
+                $holders = $this->allowed->holders($name);
+                $refused[] = "New accounts don't get \"{$name}\": {$refusal}. ".match ($holders) {
+                    0 => 'No registered account has it.',
+                    1 => '1 registered account has it already and keeps it.',
+                    default => "{$holders} registered accounts have it already and keep it.",
+                };
             }
         }
-        $missing = array_values(array_diff($names, $existing));
+        $existing = Role::query()->where('guard_name', $this->panel->getGuard())->whereIn('name', $names)->pluck('name')->all();
+        $missing = array_values(array_diff($names, array_filter($existing, 'is_string')));
 
         return match (true) {
-            $privileged !== [] => Check::error('roles', 'Roles of new accounts', 'New accounts get '.implode(', ', $privileged).', which '.(count($privileged) === 1 ? 'has' : 'have').' permissions: choose roles without any in Settings → Accounts.'),
+            $refused !== [] => Check::error('roles', 'Roles of new accounts', implode(' ', $refused).' Take the staff permissions off the role (Roles), or choose another in Settings → Accounts and check who has this one (Users).'),
             $missing !== [] => Check::warning('roles', 'Roles of new accounts', implode(', ', $missing).' '.(count($missing) === 1 ? 'doesn\'t' : 'don\'t').' exist yet (created on the first registration): run php artisan sunrice:roles.'),
             default => Check::ok('roles', 'Roles of new accounts', implode(', ', $names)),
         };

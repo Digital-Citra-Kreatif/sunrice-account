@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Laravel\Socialite\Facades\Socialite;
-use Laravel\Socialite\Two\GoogleProvider;
 use Spatie\Permission\Models\Role;
 use Sunrice\Account\Facades\Account;
 use Sunrice\Account\Notifications\NewRegistrationNotification;
@@ -19,30 +17,6 @@ beforeEach(function () {
     config(['services.google' => ['client_id' => 'client', 'client_secret' => 'secret']]);
     accountSettings(['googleLogin' => true]);
 });
-
-/** Stub only Google's network calls, leaving Socialite's state handling active. */
-function googleReturns(string $email = 'gita@example.com', bool $verified = true, string $id = 'g-1'): void
-{
-    Socialite::shouldReceive('driver')->with('google')->andReturnUsing(function () use ($email, $verified, $id) {
-        $provider = Mockery::mock(GoogleProvider::class, [request(), 'client', 'secret', null])->makePartial()->shouldAllowMockingProtectedMethods();
-        $provider->shouldReceive('getAccessTokenResponse')->with('google-code')->andReturn(['access_token' => 'token']);
-        $provider->shouldReceive('getUserByToken')->with('token')->andReturn([
-            'sub' => $id, 'name' => 'Gita', 'email' => $email, 'email_verified' => $verified, 'picture' => 'https://example.com/a.png',
-        ]);
-
-        return $provider;
-    });
-}
-
-function startGoogleLogin(string $path = '/account/login/google'): string
-{
-    $redirect = test()->get($path)->assertRedirect();
-    expect($redirect->headers->get('Location'))->toStartWith('https://accounts.google.com/o/oauth2/auth?');
-    $state = session('state');
-    expect($state)->toBeString()->not->toBeEmpty();
-
-    return '/account/login/google/callback?'.http_build_query(['code' => 'google-code', 'state' => $state]);
-}
 
 it('is off unless the settings turn it on and Google is set up', function () {
     accountSettings(['googleLogin' => false]);

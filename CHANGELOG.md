@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Security: default roles never give a new account staff access.** A default role (Settings →
+  Accounts) that is the super admin role, or has a permission of the panel (`sunrice.access`), of a
+  plugin or one marked privileged, is no longer given to people who register, by the form, an emailed
+  code or Google. The account is created without it, the log says why, and `account:check` fails,
+  naming the role and how many registered accounts have it. Sites whose default roles have no staff
+  permissions, the normal case, see no change.
+  **After updating**, run `php artisan account:check`. Accounts that already have such a role keep it:
+  take the staff permissions off the role, or the role off the accounts.
+- Settings → Accounts uses the same rule. It now accepts roles with your app's own permissions
+  (`club.lounge.enter`), which it refused before, and a role called "administrator" only counts as
+  staff's by what it may do. A saved role that isn't safe is explained there and no longer keeps the
+  other settings from being saved, nor does a default role that doesn't exist yet. See
+  "Roles of new accounts" in the docs.
+
 ## 0.3.13 (2026-12-23)
 
 **Upgrading**: an app that got the CMS only through this package must now require it itself:

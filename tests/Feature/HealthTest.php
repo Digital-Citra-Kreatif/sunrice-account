@@ -60,8 +60,8 @@ it('warns when emails go nowhere, a default role is missing or the guard is shar
     $this->artisan('account:check')->assertSuccessful();
 });
 
-it('fails on a default role with permissions, and warns about Google without credentials', function () {
-    Role::findOrCreate('vip', 'web')->givePermissionTo(Permission::findOrCreate('shop.orders.view', 'web'));
+it('fails on a default role with staff permissions, and warns about Google without credentials', function () {
+    Role::findOrCreate('vip', 'web')->givePermissionTo(Permission::findOrCreate('cms.entries.view', 'web'));
     accountSettings(['defaultRoles' => ['vip']]);
     expect(healthStatuses()['roles'])->toBe(Check::ERROR)
         ->and(app(AccountHealth::class)->healthy())->toBeFalse();

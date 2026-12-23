@@ -12,6 +12,7 @@ use Sunrice\Account\Auth\Google;
 use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Facades\Account;
 use Sunrice\Account\MyAccount\Announcement;
+use Sunrice\Account\Permissions\SelfRegistrationRoles;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Support\Locales;
 use Sunrice\Admin\Panel;
@@ -82,7 +83,7 @@ final class AccountSettings extends Settings
     /** New accounts confirm their email address before they can sign in. */
     public bool $verifyEmail = true;
 
-    /** @var list<string> roles new accounts get (none of them may open the admin) */
+    /** @var list<string> roles new accounts get; one with staff permissions is never given (SelfRegistrationRoles) */
     public array $defaultRoles = [AccountPlugin::MEMBER_ROLE];
 
     /** The account address prefix; empty: config('sunrice-account.paths.prefix'). */
@@ -222,7 +223,7 @@ final class AccountSettings extends Settings
         return '';
     }
 
-    /** @return list<string> the roles new accounts get (defaultRoles, without empty names) */
+    /** @return list<string> the roles chosen for new accounts (defaultRoles, without empty names) */
     public function roles(): array
     {
         return array_values(array_filter(array_map(trim(...), $this->defaultRoles), fn (string $role): bool => $role !== ''));
@@ -237,9 +238,9 @@ final class AccountSettings extends Settings
             Toggle::make('verifyEmail')->label('New accounts confirm their email address')->span(2)
                 ->help('They can sign in once they have opened the link emailed to them. Signing in with an emailed code or with Google proves the address too.'),
             CheckboxList::make('defaultRoles')->label('Roles of new accounts')->span(2)
-                ->options(fn (): array => self::siteRoles())
+                ->options(fn (): array => self::roleOptions())
                 ->rules([self::rule(self::checkRoles(...))])
-                ->help('Only roles without admin permissions: new accounts never open the admin.'),
+                ->help('Only roles without staff permissions: new accounts never open the admin.'),
             TextInput::make('path')->label('Account address')->maxLength(60)->placeholder(self::configuredPrefix())
                 ->rules([self::rule(self::checkPath(...))])
                 ->help(fn (): string => 'Where the account pages are now: '.self::addresses().'. Lowercase letters, numbers and dashes.')
@@ -368,17 +369,25 @@ final class AccountSettings extends Settings
         return $roles;
     }
 
-    /** @return array<string, string> roles that may be given to new accounts: without permissions */
-    private static function siteRoles(): array
+    /**
+     * The roles to choose from: those new accounts can get, and what is
+     * saved now. A saved role that isn't safe (any more) says so, and can
+     * be unticked; left ticked it doesn't stop the other settings from
+     * being saved, and still isn't given.
+     *
+     * @return array<string, string>
+     */
+    private static function roleOptions(): array
     {
-        $roles = [];
-        foreach (Role::query()->where('guard_name', app(Panel::class)->getGuard())->doesntHave('permissions')->orderBy('name')->pluck('name')->all() as $name) {
-            if (is_string($name) && ! in_array($name, self::defaultStaffRoles(), true)) {
-                $roles[$name] = $name;
-            }
+        $allowed = app(SelfRegistrationRoles::class);
+        $safe = $allowed->safe();
+        $options = array_combine($safe, $safe);
+        foreach (app(self::class)->roles() as $role) {
+            $refusal = $allowed->refusal($role);
+            $options[$role] = $refusal === null ? $role : "{$role} (not given to new accounts: {$refusal})";
         }
 
-        return $roles;
+        return $options;
     }
 
     /**
@@ -395,19 +404,17 @@ final class AccountSettings extends Settings
         };
     }
 
-    /** New accounts must never get into the admin: no super admin, no role with a permission. */
+    /** New accounts must never get into the admin: no unsafe role is added (SelfRegistrationRoles); one saved before may stay, see roleOptions(). */
     private static function checkRoles(mixed $value): ?string
     {
-        $names = array_values(array_filter(is_array($value) ? $value : [], 'is_string'));
-        if ($names === []) {
-            return null;
+        foreach (array_diff(array_filter(is_array($value) ? $value : [], 'is_string'), app(self::class)->roles()) as $role) {
+            $refusal = app(SelfRegistrationRoles::class)->refusal($role);
+            if ($refusal !== null) {
+                return "New accounts can't get \"{$role}\": {$refusal}.";
+            }
         }
-        if (array_intersect($names, self::defaultStaffRoles()) !== []) {
-            return 'New accounts can\'t be super admins or administrators.';
-        }
-        $privileged = Role::query()->where('guard_name', app(Panel::class)->getGuard())->whereIn('name', $names)->has('permissions')->pluck('name')->all();
 
-        return $privileged === [] ? null : 'These roles open the admin, so new accounts can\'t get them: '.implode(', ', array_filter($privileged, 'is_string')).'.';
+        return null;
     }
 
     private static function checkPath(mixed $value): ?string
