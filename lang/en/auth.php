@@ -86,6 +86,7 @@ return [
         'resend' => 'Send the link again',
         'invalid' => 'This link has expired or was already used. Ask for a new one below.',
         'other_account' => 'This link is for another account. Sign out, then open the link again.',
+        'unproven' => 'Your address :email isn\'t verified yet. Open the link we emailed to it, or change the address in your profile.',
         'change' => 'Wrong address? Change it in your profile',
         'password' => [
             'title' => 'One more step',

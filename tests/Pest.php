@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
+use Laravel\Socialite\Contracts\Factory;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use Sunrice\Account\Auth\SiteGuard;
@@ -38,6 +39,9 @@ function accountSettings(array $values): void
 /** Stub only Google's network calls, leaving Socialite's state handling active. */
 function googleReturns(string $email = 'gita@example.com', bool $verified = true, string $id = 'g-1'): void
 {
+    // Called again in one test, the new answer replaces the one before.
+    app()->forgetInstance(Factory::class);
+    Socialite::clearResolvedInstance(Factory::class);
     Socialite::shouldReceive('driver')->with('google')->andReturnUsing(function () use ($email, $verified, $id) {
         $provider = Mockery::mock(GoogleProvider::class, [request(), 'client', 'secret', null])->makePartial()->shouldAllowMockingProtectedMethods();
         $provider->shouldReceive('getAccessTokenResponse')->with('google-code')->andReturn(['access_token' => 'token']);

@@ -85,6 +85,7 @@ return [
         'resend' => 'Kirim ulang tautan',
         'invalid' => 'Tautan ini sudah kedaluwarsa atau sudah dipakai. Minta tautan baru di bawah.',
         'other_account' => 'Tautan ini untuk akun lain. Keluarlah dulu, lalu buka lagi tautannya.',
+        'unproven' => 'Alamat Anda :email belum terverifikasi. Buka tautan yang kami kirim ke alamat itu, atau ganti alamatnya di profil Anda.',
         'change' => 'Alamatnya salah? Ganti di profil Anda',
         'password' => [
             'title' => 'Satu langkah lagi',

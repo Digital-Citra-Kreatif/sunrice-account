@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Sunrice\Account\Http\Controllers\Auth;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Sunrice\Account\Auth\Actions\SignInWithGoogle;
 use Sunrice\Account\Auth\Google;
+use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
+use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\Support\Locales;
 use Sunrice\Account\View\FormErrors;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
@@ -72,6 +75,10 @@ final class GoogleController
         }
         $request->session()->regenerate();
 
-        return redirect()->to(Redirects::afterSignIn($request));
+        $to = redirect()->to(Redirects::afterSignIn($request));
+        // Its address was changed to one Google doesn't vouch for: say what is left to do.
+        $email = app(AccountSettings::class)->verifyEmail && $result instanceof Model && ! Verification::verified($result) ? $result->getAttribute('email') : null;
+
+        return is_string($email) ? $to->with('account.status', __('account::auth.verify.unproven', ['email' => $email])) : $to;
     }
 }
