@@ -37,8 +37,9 @@ return [
     |
     | `layout` is the site layout account pages extend: by default the CMS's
     | site layout (resources/views/cms/layout.blade.php); when it doesn't
-    | exist, the package's minimal one. An app overrides any account view by
-    | publishing it to resources/views/vendor/account/.
+    | exist, the package's minimal one. A site without the CMS names its own
+    | here (`layouts.app`). An app overrides any account view by publishing
+    | it to resources/views/vendor/account/.
     |
     */
 

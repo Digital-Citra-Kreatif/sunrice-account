@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Sunrice\Account\Auth\SiteGuard;
 use Sunrice\Account\Routing\AccountRoutes;
-use Sunrice\Cms\Site\PageCache;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 
 /**
  * Account pages in the CMS's full-page cache: never kept, and a visitor
@@ -18,11 +17,6 @@ use Sunrice\Cms\Support\Locales;
  */
 final class AccountPageCache
 {
-    public static function register(): void
-    {
-        app(PageCache::class)->skipWhen(fn (Request $request): bool => self::skips($request));
-    }
-
     public static function skips(Request $request): bool
     {
         $route = $request->route();

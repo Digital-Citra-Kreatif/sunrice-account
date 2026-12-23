@@ -9,7 +9,7 @@ use Sunrice\Account\Http\Middleware\Authenticate;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
 use Sunrice\Account\Settings\AccountSettings;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 
 /** @internal Where the sign-in pages send people. */
 final class Redirects

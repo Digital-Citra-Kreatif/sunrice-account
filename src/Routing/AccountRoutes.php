@@ -15,13 +15,13 @@ use Sunrice\Account\Http\Middleware\NoIndex;
 use Sunrice\Account\Http\Middleware\SetAuthPortal;
 use Sunrice\Account\Http\Middleware\SetSiteLocale;
 use Sunrice\Account\Settings\AccountSettings;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 
 /**
  * The account pages' routes, in every language of the site, like the
  * CMS's own pages: once without a prefix (the language at the plain
- * addresses) and once under /{locale} for the others. Route names get the
- * suffix '' or '.locale':
+ * addresses) and once under /{locale} for the others (none without the
+ * CMS). Route names get the suffix '' or '.locale':
  *
  *     AccountRoutes::localized(function (string $suffix) {
  *         Route::get('cart', CartController::class)->name('shop.cart'.$suffix);

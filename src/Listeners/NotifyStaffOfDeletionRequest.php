@@ -9,7 +9,7 @@ use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Emails\EmailSettings;
 use Sunrice\Account\Events\DeletionRequested;
 use Sunrice\Account\Notifications\DeletionRequestNotification;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 
 /** @internal Tells staff an account asked to be deleted. */
 final class NotifyStaffOfDeletionRequest

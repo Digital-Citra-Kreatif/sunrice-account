@@ -1,6 +1,6 @@
 # Sunrice Account: plan
 
-`sunrice/account` gives a Sunrice CMS site accounts, and becomes the foundation of
+`sunrice/account` gives a Sunrice site accounts, and becomes the foundation of
 sunrice-commerce's customer accounts. Commerce today has all of this built in
 (`src/Customers`, `src/Http/Controllers/Account`, `routes/account.php`, the account emails, Settings
 → Store → Accounts). Phase 1 builds the generic part here. Phase 2 rewrites commerce on top of it.
@@ -9,7 +9,8 @@ sunrice-commerce's customer accounts. Commerce today has all of this built in
 
 | | |
 | --- | --- |
-| Package | `sunrice/account`, namespace `Sunrice\Account\`, plugin id `account`, requires `sunrice/admin` and `sunrice/cms` ^0.8 |
+| Package | `sunrice/account`, namespace `Sunrice\Account\`, plugin id `account`, requires `sunrice/admin` ^0.8. The CMS is optional (below) |
+| Without the CMS | One language (the app's), unprefixed addresses, the package's plain layout, no page cache hook. Everything else is the same. For apps on the admin alone, such as the planned SaaS package |
 | Guard | `account` session guard, on the panel guard's user provider. Same users table, separate session |
 | Default role | `member`, no admin permissions, seeded by `sunrice:roles`. Commerce adds `customer` |
 | Sign-in methods | Password, emailed code (the panel's `EmailCodes`; on by default, and it creates the account of a new address) and Google (laravel/socialite, optional and off by default) |
@@ -29,7 +30,9 @@ sunrice-commerce's customer accounts. Commerce today has all of this built in
 - Plugins can't add columns to Administration → Users. The app swaps that screen with
   `$panel->userResource()`: we ship `AccountUserResource`, listing staff only, which commerce's
   `StaffUserResource` extends.
-- Reused from the panel and the CMS (`@api`): `Captcha`, `PasswordPolicy` (for staff; site accounts
+- The CMS counts once its plugin is on the panel (`Support\Cms::registered()`), not when the package is
+  merely installed. `AccountPlugin::requires()` names it only then, so the panel still registers it first.
+- Reused from the panel and, when it's there, the CMS (`@api`): `Captcha`, `PasswordPolicy` (for staff; site accounts
   have `PasswordRules`), `Locales`,
   `PageCache::skipWhen()`, honeypot, `defaultRole()`, `SyncPermissions`, `MailBrand`,
   `RecordsActor`, the panel's settings table.

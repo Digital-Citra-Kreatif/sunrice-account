@@ -8,17 +8,19 @@ use Sunrice\Account\Admin\AccountResource;
 use Sunrice\Account\Health\AccountHealth;
 use Sunrice\Account\Permissions\AccountPermissions;
 use Sunrice\Account\Settings\AccountSettings;
+use Sunrice\Account\Support\Cms;
 use Sunrice\Admin\BasePlugin;
 use Sunrice\Admin\Console\InstallOutput;
 use Sunrice\Admin\Panel;
 use Sunrice\Admin\Permissions\Permission;
-use Sunrice\Cms\CmsPlugin;
 
 /**
- * Site accounts, added to the panel after the CMS in the app's panel
- * provider (and before the plugins built on it, such as commerce):
+ * Site accounts, added to the panel in the app's panel provider:
  *
- *     $panel->plugin(CmsPlugin::make())->plugin(AccountPlugin::make());
+ *     $panel->plugin(AccountPlugin::make());
+ *
+ * On a site with the CMS or plugins built on accounts (commerce), the
+ * panel sorts them: the CMS first, then accounts, then the others.
  *
  * Adds Settings → Accounts, the account permissions, the "member" role
  * new accounts get, and the developer docs.
@@ -35,10 +37,10 @@ final class AccountPlugin extends BasePlugin
         return self::ID;
     }
 
-    /** @return list<string> */
+    /** @return list<string> the CMS when the site has it, so it always registers before accounts */
     public function requires(): array
     {
-        return [CmsPlugin::ID];
+        return Cms::registered() ? [Cms::PLUGIN] : [];
     }
 
     public function register(Panel $panel): void

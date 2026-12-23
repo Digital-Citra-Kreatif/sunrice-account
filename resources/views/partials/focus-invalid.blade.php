@@ -8,7 +8,7 @@
 --}}
 @if (config('sunrice-account.errors.focus_first_invalid', true) && \Sunrice\Account\View\FormErrors::any($errors))
     @pushOnce('head', 'sunrice-account-focus-invalid')
-        <script nonce="{{ cms_nonce() }}">
+        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             (() => {
                 let first = null;
                 let moved = false;

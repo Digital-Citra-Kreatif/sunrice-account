@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Account\MyAccount;
 
 use Sunrice\Account\Settings\AccountSettings;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 
 /**
  * An optional announcement in My Account (Settings → Accounts):

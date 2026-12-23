@@ -33,7 +33,7 @@
             <div id="account-panel-register" role="tabpanel" aria-labelledby="account-tab-register" @if ($tab !== 'register') hidden @endif>
                 @include(\Sunrice\Account\View\Layout::view('auth.register-form'), ['active' => $tab === 'register'])
             </div>
-            <script nonce="{{ cms_nonce() }}">
+            <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
                 (() => {
                     const tabs = [...document.querySelectorAll('[data-account-tab]')];
                     const open = (tab, focus) => {

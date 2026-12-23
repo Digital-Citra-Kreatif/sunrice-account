@@ -1,11 +1,12 @@
 # Sunrice Account
 
-Site accounts for [Sunrice CMS](https://github.com/Digital-Citra-Kreatif/sunrice): registration,
+Site accounts for [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice): registration,
 sign-in (password, emailed code, Google), password reset, email verification, a My Account area
 other plugins extend, account emails to members and staff, roles and an account settings page.
 Sunrice Commerce builds its customer accounts on it.
 
-Requirements: PHP 8.4+, Laravel 13, Sunrice 0.8.1+ (`sunrice/admin` and `sunrice/cms`).
+Requirements: PHP 8.4+, Laravel 13, `sunrice/admin` 0.8.1+. The CMS (`sunrice/cms` 0.8.1+) is optional:
+see [With and without the CMS](docs/index.md#with-and-without-the-cms).
 
 > Phase 1 of [PLAN.md](PLAN.md) (this package) is built. Phase 2 moves Sunrice Commerce onto it.
 
@@ -17,15 +18,14 @@ php artisan sunrice:install --plugins   # adds AccountPlugin to your panel provi
 php artisan account:install             # migrations, the `member` role, then the checks
 ```
 
-Or add the plugin by hand, after the CMS, in your panel provider:
+Or add the plugin by hand in your panel provider (on a site with the CMS, beside `CmsPlugin`):
 
 ```php
 use Sunrice\Account\AccountPlugin;
 use Sunrice\Account\Admin\AccountUserResource;
-use Sunrice\Cms\CmsPlugin;
 
 $panel->userResource(AccountUserResource::class) // Users lists staff only; accounts are in Administration → Accounts
-    ->plugin(CmsPlugin::make())->plugin(AccountPlugin::make());
+    ->plugin(AccountPlugin::make());
 ```
 
 Your user model needs spatie/laravel-permission's `HasRoles` (as Sunrice's does) and `Notifiable`.

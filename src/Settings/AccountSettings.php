@@ -13,6 +13,7 @@ use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Facades\Account;
 use Sunrice\Account\MyAccount\Announcement;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Account\Support\Locales;
 use Sunrice\Admin\Panel;
 use Sunrice\Admin\Resources\Forms\CheckboxList;
 use Sunrice\Admin\Resources\Forms\Form;
@@ -25,7 +26,6 @@ use Sunrice\Admin\Resources\Forms\Textarea;
 use Sunrice\Admin\Resources\Forms\TextInput;
 use Sunrice\Admin\Resources\Forms\Toggle;
 use Sunrice\Admin\Settings\Settings;
-use Sunrice\Cms\Support\Locales;
 
 /**
  * The account settings: Settings → Accounts (`/admin/settings/accounts`,

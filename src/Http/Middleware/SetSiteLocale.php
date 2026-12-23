@@ -6,13 +6,13 @@ namespace Sunrice\Account\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Sunrice\Cms\Support\Locales;
+use Sunrice\Account\Support\Locales;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Account pages are in the language of their address, as the CMS's pages
  * are: /en/account in English, /account in the language at the plain
- * addresses.
+ * addresses. Without the CMS they stay in the app's own.
  */
 final class SetSiteLocale
 {

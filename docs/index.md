@@ -31,6 +31,22 @@ The checks only look: nothing is changed or sent. In code, `Sunrice\Account\Heal
 gives them (`checks()`, `problems()`, `healthy()`), each a `Check` with a `key`, `label`, `status`
 (`ok`, `warning`, `error`) and `message`: for a status page of your own.
 
+### With and without the CMS
+
+Accounts need `sunrice/admin` only. They use the CMS when `CmsPlugin` is on the panel; the package being
+installed isn't enough. The order you add the plugins in doesn't matter: the panel registers the CMS
+first, then accounts, then plugins built on them.
+
+| | With the CMS | Without |
+| --- | --- | --- |
+| Languages | Settings → Languages, each at its own address (`/en/account`) | One, the app's `app.locale`, at `/account`. A locale your own `web` middleware sets is kept for the page |
+| Right to left | `sunrice-cms.rtl_locales` | `sunrice-admin.rtl_locales` |
+| Layout | `cms.layout`, else `account::layouts.site` | `account::layouts.plain`, or your own: `'layout' => 'layouts.app'` in `config/sunrice-account.php` |
+| Page cache | Account pages and signed-in visitors are left out | None |
+
+Registration, every way to sign in, verification, passwords, the profile, emails, spam protection and
+the admin screens are the same.
+
 ### Publishing config, views and translations
 
 Nothing needs publishing: the migrations run from the package, and the defaults work. Publish only
@@ -187,7 +203,7 @@ chooses the one this package ships. Without it, Users lists site accounts too:
 ```php
 use Sunrice\Account\Admin\AccountUserResource;
 
-$panel->userResource(AccountUserResource::class)->plugin(CmsPlugin::make())->plugin(AccountPlugin::make());
+$panel->userResource(AccountUserResource::class)->plugin(AccountPlugin::make());
 ```
 
 It lists staff, and users without a role who never registered on the site (someone just created
@@ -235,7 +251,7 @@ Account::adminCard(fn (Model $account, Authorizable $viewer) => $viewer->can('sh
 ## Pages and routes
 
 Account pages live under the account prefix: `/account` (`sunrice-account.paths.prefix`, or Settings
-→ Accounts' `path`), in every language of the site, like the CMS's pages: `/account`
+→ Accounts' `path`), in every language of a site with the CMS, like its pages: `/account`
 in the language at the plain addresses, `/en/account` in English. Route names are `sunrice.account.*`
 (prefixed, so they never take over an app's own `account.*` routes),
 with `.locale` for the other languages, so build addresses with `Account::url()`:
@@ -293,7 +309,7 @@ A visitor signed in to an account always gets fresh pages from the CMS's page ca
 
 Account pages extend the site's layout: `sunrice-account.layout` (by default the CMS's
 `cms.layout`, `resources/views/cms/layout.blade.php`), or the package's minimal one when the site
-has none, which styles them (`account::partials.styles`: plain CSS for the `account-*` classes,
+has none (`account::layouts.site` with the CMS, `account::layouts.plain` without), which styles them (`account::partials.styles`: plain CSS for the `account-*` classes,
 light and dark; a site's own layout styles them itself). Like it, they fill `@section('content')` and pass `$seoTitle`.
 
 The signed-in area's own layout is `account::layout`; your pages extend it and fill
