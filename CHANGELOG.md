@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Security: every link in the account emails is built from `APP_URL`**, whatever address the request came
+  in on, also when emails are sent during the request (`QUEUE_CONNECTION=sync`). This includes the footer
+  links plugins add with `Account::mail()->extend()` and the page of `accountUrlUsing()`.
+- **Security: the password reset, sign-in code and verification emails are encrypted in the queue.**
+- The verification link is signed by its path, so it also works where the app sees another host or scheme
+  than the visitor (behind a proxy).
+- Docs: a plugin that sends a guest to sign in can say why above the forms:
+  `Account::redirectToSignIn()->with('account.status', '…')`.
+
+**Upgrading**: check that `APP_URL` is the address people use, with its subfolder if it has one. Links
+already sent keep working, and emails already in the queue are still sent.
+
 ## 0.3.16 (2026-12-24)
 
 - **Security: the verification link verifies an address together with the account's password.** For most

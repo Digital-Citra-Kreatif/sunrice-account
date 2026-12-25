@@ -9,7 +9,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
 use Sunrice\Account\Auth\Actions\SendVerificationLink;
 use Sunrice\Account\Auth\Actions\VerifyEmail;
 use Sunrice\Account\Auth\LoginCodes;
@@ -94,7 +93,7 @@ final class VerificationController
         $lang = $request->string('lang')->toString();
         $locale = Locales::has($lang) ? $lang : Locales::default();
         app()->setLocale($locale);
-        $signed = URL::hasValidSignature($request);
+        $signed = Verification::signed($request);
         $portal = $request->query('portal');
         if ($signed && is_string($portal) && AuthPortal::exists($portal)) {
             $request->attributes->set(AuthPortal::PARAMETER, $portal);

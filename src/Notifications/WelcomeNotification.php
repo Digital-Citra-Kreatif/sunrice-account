@@ -9,6 +9,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Sunrice\Account\Emails\AccountEmail;
 use Sunrice\Account\Emails\Emails;
 use Sunrice\Account\Routing\AccountRoutes;
+use Sunrice\Admin\Support\AppUrl;
 
 /** A new account is ready: a welcome with the way to My Account. */
 final class WelcomeNotification extends AccountEmail
@@ -22,7 +23,7 @@ final class WelcomeNotification extends AccountEmail
     {
         $name = $notifiable instanceof Model ? $notifiable->getAttribute('name') : null;
 
-        return ['name' => is_string($name) ? $name : '', 'url' => AccountRoutes::url('sunrice.account.dashboard', [], $this->lang)];
+        return ['name' => is_string($name) ? $name : '', 'url' => AppUrl::url(AccountRoutes::url('sunrice.account.dashboard', [], $this->lang))];
     }
 
     protected function build(MailMessage $mail, mixed $notifiable): MailMessage

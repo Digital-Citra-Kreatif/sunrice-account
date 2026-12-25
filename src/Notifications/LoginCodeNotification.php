@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Sunrice\Account\Notifications;
 
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Notifications\Messages\MailMessage;
 use Sunrice\Account\Emails\AccountEmail;
 use Sunrice\Account\Emails\Emails;
 
-/** An emailed sign-in code. */
-final class LoginCodeNotification extends AccountEmail
+/** An emailed sign-in code, encrypted in the queue. */
+final class LoginCodeNotification extends AccountEmail implements ShouldBeEncrypted
 {
     public function __construct(#[\SensitiveParameter] public readonly string $code, public readonly int $minutes, string $lang)
     {

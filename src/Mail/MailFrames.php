@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Support\Facades\Route;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Admin\Panel;
+use Sunrice\Admin\Support\AppUrl;
 use Throwable;
 
 /**
@@ -56,7 +57,11 @@ final class MailFrames
             }
         }
 
-        return $frame;
+        // Sent while a visitor registers or signs in: on APP_URL, a plugin's links too, not the request's host.
+        return $frame->with(
+            url: AppUrl::url($frame->url),
+            links: array_map(fn (array $link): array => ['label' => $link['label'], 'url' => AppUrl::url($link['url'])], $frame->links),
+        );
     }
 
     /** Where a staff email sends staff to see an account: a plugin's page, else Administration → Accounts. */
@@ -66,14 +71,14 @@ final class MailFrames
             try {
                 $url = ($this->accountUrl)($userId);
                 if (is_string($url) && $url !== '') {
-                    return $url;
+                    return AppUrl::url($url);
                 }
             } catch (Throwable $e) {
                 report($e);
             }
         }
 
-        return Route::has('sunrice.admin.account.accounts.edit') ? route('sunrice.admin.account.accounts.edit', ['record' => $userId]) : null;
+        return Route::has('sunrice.admin.account.accounts.edit') ? AppUrl::route('sunrice.admin.account.accounts.edit', ['record' => $userId]) : null;
     }
 
     private static function home(): string
