@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.17 (2026-12-25)
 
 - **Security: every link in the account emails is built from `APP_URL`**, whatever address the request came
   in on, also when emails are sent during the request (`QUEUE_CONNECTION=sync`). This includes the footer
