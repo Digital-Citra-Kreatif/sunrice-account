@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Account\Notifications;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
 use LogicException;
@@ -12,8 +13,8 @@ use Sunrice\Account\Auth\Verification;
 use Sunrice\Account\Emails\AccountEmail;
 use Sunrice\Account\Emails\Emails;
 
-/** The link that verifies an account's email address, in the language it was sent in. */
-final class VerifyEmailNotification extends AccountEmail
+/** The link that verifies an account's email address, in the language it was sent in. Encrypted in the queue: `$return` can hold a token (an invitation). */
+final class VerifyEmailNotification extends AccountEmail implements ShouldBeEncrypted
 {
     /** @param  string|null  $return  where the link leads on to once it has signed the account in (an address of this site) */
     public function __construct(string $lang, public readonly ?string $return = null, public readonly ?string $portal = null)

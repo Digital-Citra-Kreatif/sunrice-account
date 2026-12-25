@@ -311,7 +311,12 @@ Google, the verification link, even opened in another browser), they land where 
 To send a guest to sign in from a page of your own (a members-only page), return
 `Account::redirectToSignIn()`: once signed in they come back to the page they asked for (or to the
 `$returnTo` you pass: a path like `/checkout` or a URL of this site; anything else is ignored, so a
-visitor's `?return=` can't send them to another site).
+visitor's `?return=` can't send them to another site). To say above the forms why they are there, flash
+`account.status`: the sign-in page shows it, in whichever language you pass.
+
+```php
+return Account::redirectToSignIn()->with('account.status', __('Sign in or register to accept the invitation.'));
+```
 
 A visitor signed in to an account always gets fresh pages from the CMS's page cache.
 
@@ -838,6 +843,10 @@ Event::listen(Registering::class, function (Registering $event) {
 | `account_staff_registration` (`STAFF_REGISTRATION`) | staff | someone created an account | yes |
 | `account_staff_deletion` (`STAFF_DELETION`) | staff | an account asked to be deleted | yes |
 
+Links in emails are built from `APP_URL`, never from the address the request came in on, so set it to
+the address people use. The emails that can hold a token or a code (password reset, sign-in code,
+verification) are encrypted in the queue.
+
 Every email is queued and sent in one language: the account's emails in the language of the page
 it came from, staff emails in the site's main language. They are drawn in the shared email frame
 (see [The email frame](#the-email-frame)): the site's logo or name, a heading, the text, a sign-in
@@ -938,6 +947,10 @@ final class OrderNote extends AccountEmail
     }
 }
 ```
+
+Build its links with `Sunrice\Admin\Support\AppUrl` (`AppUrl::url(route('shop.orders.index'))`), so they are
+on `APP_URL` too; links of the frame are moved there for you. For an email with a token or a code, add
+Laravel's `ShouldBeEncrypted`: `final class OrderNote extends AccountEmail implements ShouldBeEncrypted`.
 
 `Account::emails()->all()` lists every email, for a plugin that shows them in a settings page of
 its own.
