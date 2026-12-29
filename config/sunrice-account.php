@@ -20,6 +20,9 @@ return [
     |
     */
 
+    // Opt in only if visitors may learn which email addresses have accounts.
+    'email_first_login' => false,
+
     'auth' => [
         'guard' => 'account',
         'passwords' => null,

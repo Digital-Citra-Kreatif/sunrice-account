@@ -441,6 +441,28 @@ empty `partials/focus-invalid` removes the script. `Sunrice\Account\View\FormErr
 copies (and your own pages) the same answers: `field($errors, $name, $bag)`, `banner($errors)`,
 `id($name)`.
 
+#### Email-first sign-in
+
+Set `'email_first_login' => true` in `config/sunrice-account.php` to start with just an email
+address. The default is `false`, which keeps the two tabs described below.
+
+**Privacy trade-off.** Enabling this option tells visitors whether an address has an account,
+even when `revealExistingEmail` is off. Use it only where that disclosure is acceptable.
+The checks share limits of six per email and IP pair and twenty per IP each minute.
+
+- Continue opens the password and enabled sign-in methods. Where the registration form is open,
+  a new address goes straight to registration with the address still editable. Where it is closed,
+  every address gets the same sign-in form.
+- Registration checks the email after typing pauses or the field loses focus. Submitting checks
+  again, including without JavaScript. An existing address goes to the authentication step.
+  The lookup never signs anyone in, sends a code or changes verification requirements.
+- Forms use POST and pass the address through the session for the next page. Links keep the
+  current portal and language. The intended destination stays in the session.
+
+The opt-in page uses `account::auth.email-first`, the existing sign-in and registration forms
+and `account::auth.check-email`. Themes overriding the registration form should include its
+`data-check-email` URL and use `$registerEmail` as the initial email value.
+
 #### The sign-in page's two tabs
 
 `/account/login` and `/account/register` are one page with two forms, Sign in and Register, that

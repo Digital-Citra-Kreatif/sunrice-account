@@ -14,6 +14,8 @@ return [
     ],
     'check_fields' => 'Some details need another look: see the messages by the fields.',
     'login' => [
+        'continue' => 'Continue',
+        'unknown' => 'This email is not registered. Please create an account.',
         'title' => 'Sign in',
         'title_open' => 'Sign in or create an account',
         'tab' => 'Sign in',
@@ -31,6 +33,7 @@ return [
     ],
     'logout' => 'Sign out',
     'register' => [
+        'existing_login' => 'This email is already registered. Please sign in.',
         'closed' => 'New accounts can\'t be created here at the moment.',
         'title' => 'Create an account',
         'tab' => 'Register',

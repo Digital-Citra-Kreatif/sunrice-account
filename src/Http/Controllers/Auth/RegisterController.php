@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Account\Http\Controllers\Auth;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -32,10 +33,22 @@ final class RegisterController
         return AuthPage::view($request, 'register');
     }
 
+    public function check(Request $request): JsonResponse
+    {
+        abort_unless(EmailFirst::enabled() && AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
+        $redirect = EmailFirst::registration($request);
+
+        return response()->json(['redirect' => $redirect?->getTargetUrl()]);
+    }
+
     public function store(Request $request, AccountSettings $settings, RegisterAccount $register, SendVerificationLink $verification, VerificationProof $proof): RedirectResponse
     {
         abort_unless(AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
         try {
+            if (EmailFirst::enabled() && ($redirect = EmailFirst::registration($request)) !== null) {
+                return $redirect;
+            }
+
             // 5 accounts an hour from one address.
             Throttle::check('register', $request, '', 1000, 5);
             if (! app(Captcha::class)->passes($request)) {

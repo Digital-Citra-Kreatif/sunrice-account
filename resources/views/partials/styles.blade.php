@@ -92,7 +92,7 @@
     .account-auth .account-button--google { display: flex; }
     .account-tabs { display: flex; gap: 1.5rem; border-block-end: 1px solid var(--account-line); }
     .account-auth a.account-tabs__tab { display: inline-flex; align-items: center; min-block-size: var(--account-touch); padding-block: .25rem; margin-block-end: -1px; border-block-end: 2px solid transparent; color: var(--account-muted); font-weight: 600; text-decoration: none; }
-    .account-auth a.account-tabs__tab[aria-selected="true"] { color: inherit; border-block-end-color: currentColor; }
+    .account-auth a.account-tabs__tab:is([aria-selected="true"], [aria-current="page"]) { color: inherit; border-block-end-color: currentColor; }
     .account-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .account-auth__alt { margin-block: 1.25rem 0; font-size: .9rem; color: var(--account-muted); }
     /* Above a form: one compact tinted banner, no border; an error has the icon. */

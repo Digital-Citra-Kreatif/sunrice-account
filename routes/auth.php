@@ -17,6 +17,7 @@ Route::middleware(RedirectIfAuthenticated::class)->group(function () use ($suffi
     Route::get($login, [Auth\LoginController::class, 'show'])->name('sunrice.account.login'.$suffix);
     Route::post($login, [Auth\LoginController::class, 'store'])->name('sunrice.account.login.attempt'.$suffix);
     Route::get($register, [Auth\RegisterController::class, 'show'])->name('sunrice.account.register'.$suffix);
+    Route::post($register.'/email', [Auth\RegisterController::class, 'check'])->name('sunrice.account.register.check'.$suffix);
     Route::post($register, [Auth\RegisterController::class, 'store'])->middleware(ProtectAgainstSpam::class)->name('sunrice.account.register.store'.$suffix);
     Route::get($forgot, [Auth\ForgotPasswordController::class, 'show'])->name('sunrice.account.password.request'.$suffix);
     Route::post($forgot, [Auth\ForgotPasswordController::class, 'store'])->middleware(ProtectAgainstSpam::class)->name('sunrice.account.password.email'.$suffix);

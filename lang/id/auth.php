@@ -14,6 +14,8 @@ return [
     ],
     'check_fields' => 'Beberapa isian perlu diperiksa lagi: lihat pesan di dekat isian.',
     'login' => [
+        'continue' => 'Lanjutkan',
+        'unknown' => 'Email ini belum terdaftar. Silakan buat akun.',
         'title' => 'Masuk',
         'title_open' => 'Masuk atau buat akun',
         'tab' => 'Masuk',
@@ -31,6 +33,7 @@ return [
     ],
     'logout' => 'Keluar',
     'register' => [
+        'existing_login' => 'Email ini sudah terdaftar. Silakan masuk.',
         'closed' => 'Saat ini akun baru tidak dapat dibuat di sini.',
         'title' => 'Buat akun',
         'tab' => 'Daftar',

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add opt-in `email_first_login` for customer sign-in and registration. It discloses whether an
+  email is registered where registration is open. Existing sites keep the two tabs by default.
+
 ## 0.3.17 (2026-12-25)
 
 - **Security: every link in the account emails is built from `APP_URL`**, whatever address the request came
