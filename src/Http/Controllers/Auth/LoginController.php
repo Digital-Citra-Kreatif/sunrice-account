@@ -26,6 +26,10 @@ final class LoginController
 
     public function store(Request $request, AuthenticateAccount $authenticate): RedirectResponse
     {
+        if (EmailFirst::enabled() && ! $request->has('password')) {
+            return EmailFirst::login($request);
+        }
+
         // Enter with only the email typed: that is asking for a code, while codes are on.
         if (! $request->filled('password') && app(LoginCodes::class)->available()) {
             return app(LoginCodeController::class)->send($request, app(LoginCodes::class));

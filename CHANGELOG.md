@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.18 (2026-12-29)
+
+- Add opt-in `email_first_login` for customers. With the registration form open and
+  `revealExistingEmail` also enabled, visitors can discover registered addresses from the
+  redirects and notices despite rate limits. Leave disclosure off for a private email step.
+  Existing sites keep the two tabs by default.
+
 ## 0.3.17 (2026-12-25)
 
 - **Security: every link in the account emails is built from `APP_URL`**, whatever address the request came

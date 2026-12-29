@@ -11,14 +11,14 @@
     <a class="account-button account-button--google" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.google') }}">{{ __('account::auth.register.with_google') }}</a>
     <p class="account-auth__or">{{ __('account::auth.login.or') }}</p>
 @endif
-<form method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.store') }}" class="account-form">
+<form @if ($checkEmail ?? false) data-check-email="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.check') }}" @endif method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.store') }}" class="account-form">
     @csrf <x-honeypot />
     <label class="account-field"><span>{{ __('account::auth.fields.name') }}</span>
         <input type="text" name="name" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'name']) value="{{ \Sunrice\Account\View\FormErrors::old($errors, 'register', 'name') }}" required maxlength="120" autocomplete="name" @if ($active) autofocus @endif>
         @include(\Sunrice\Account\View\Layout::view('partials.field-error'), ['name' => 'name'])
     </label>
     <label class="account-field"><span>{{ __('account::auth.fields.email') }}</span>
-        <input type="email" name="email" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'email']) value="{{ \Sunrice\Account\View\FormErrors::old($errors, 'register', 'email') }}" required maxlength="190" autocomplete="email">
+        <input type="email" name="email" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'email']) value="{{ \Sunrice\Account\View\FormErrors::old($errors, 'register', 'email', $registerEmail ?? null) }}" required maxlength="190" autocomplete="email">
         @if (\Sunrice\Account\View\FormErrors::emailTaken($errors))
             @include(\Sunrice\Account\View\Layout::view('partials.email-taken'), ['email' => (string) \Sunrice\Account\View\FormErrors::old($errors, 'register', 'email', '')])
         @else

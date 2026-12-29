@@ -20,6 +20,9 @@ return [
     |
     */
 
+    // Only differentiates addresses with revealExistingEmail on and the registration form open.
+    'email_first_login' => false,
+
     'auth' => [
         'guard' => 'account',
         'passwords' => null,

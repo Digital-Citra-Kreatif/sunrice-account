@@ -441,6 +441,33 @@ empty `partials/focus-invalid` removes the script. `Sunrice\Account\View\FormErr
 copies (and your own pages) the same answers: `field($errors, $name, $bag)`, `banner($errors)`,
 `id($name)`.
 
+#### Email-first sign-in
+
+Set `'email_first_login' => true` in `config/sunrice-account.php` to start with just an email
+address. The default is `false`, which keeps the two tabs described below.
+
+**Privacy trade-off.** By default every address continues to the same authentication step.
+To route new addresses to registration, also enable **Settings → Accounts → Tell people when
+an email already has an account** (`revealExistingEmail`). This only works where the current
+portal allows the registration form. Disabling either flag disables the live lookup. The
+existing registration setting alone still controls duplicate notices on the standard form.
+
+- With both options on and registration open, anyone can discover which addresses have
+  accounts through redirects, notices and the JSON response. The checks share limits of six
+  per email and IP pair and twenty per IP each minute. These limits slow enumeration but
+  cannot prevent it. Do not enable disclosure where membership must remain private.
+- In this public flow, Continue opens the usual sign-in methods for an existing address or
+  takes a new address to registration with the email still editable.
+- Registration checks the email after typing pauses or the field loses focus. Submitting checks
+  again, including without JavaScript. An existing address goes to the authentication step.
+  The lookup never signs anyone in, sends a code or changes verification requirements.
+- Forms use POST and pass the address through the session for the next page. Links keep the
+  current portal and language. The intended destination stays in the session.
+
+The opt-in page uses `account::auth.email-first`, the existing sign-in and registration forms
+and `account::auth.check-email`. Themes overriding the registration form should include its
+`data-check-email` URL and use `$registerEmail` as the initial email value.
+
 #### The sign-in page's two tabs
 
 `/account/login` and `/account/register` are one page with two forms, Sign in and Register, that
@@ -762,8 +789,10 @@ Copies of `auth/login`, `auth/verify` and the other pages need no change.
   its next account page, and so is every session that signed in before "Sign out everywhere".
   Changing or resetting the password does that to the account's other sessions (`sunrice.account.auth`
   checks; site sign-ins note when they started, like the admin's).
-- **Whether an email has an account** isn't told by sign-in (a wrong password and an unknown email
-  take as long), the code check (every failure reads the same) or the forms that email. Changing
+- **Whether an email has an account** stays private by default. The [email-first
+  handoff](#email-first-sign-in) can disclose it only with explicit consent and open registration.
+  The usual password check keeps it private (a wrong password and an unknown email
+  take as long), as do the code check and recovery forms. Changing
   the profile's address to one that's taken says so only after the current password is right, at
   most 5 wrong tries in 10 minutes. With verification off, registration still signs a new address
   in at once and answers "check your email" for a taken one, unless `revealExistingEmail` is on.
