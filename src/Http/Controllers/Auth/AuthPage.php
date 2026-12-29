@@ -51,7 +51,7 @@ final class AuthPage
         }
 
         return view(Layout::view($emailFirst ? 'auth.email-first' : 'auth.login'), [
-            'emailFirst' => $emailFirst,
+            'checkEmail' => EmailFirst::canDisclose($request),
             'registerEmail' => $emailFirst ? $request->session()->get(EmailFirst::key($request, 'register')) : null,
             'seoTitle' => __($tab === 'register' ? 'account::auth.register.title' : 'account::auth.login.title'),
             'tab' => $tab,

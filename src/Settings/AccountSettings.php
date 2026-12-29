@@ -234,7 +234,9 @@ final class AccountSettings extends Settings
         return Section::make('General')->columns(2)->schema([
             Toggle::make('registration')->label('Visitors can create an account')->span(2),
             Toggle::make('revealExistingEmail')->label('Tell people when an email already has an account')->span(2)->showWhen('registration')
-                ->help('Registering with it shows "This email already has an account" with links to sign in and reset the password. Off: the owner of the email is emailed instead and the form says to check the email, so no one can find out who has an account here.'),
+                ->help(config('sunrice-account.email_first_login') === true
+                    ? 'With email-first sign-in, this lets any visitor check whether an address has an account through sign-in and registration. Leave it off to keep that private.'
+                    : 'Registering with it shows "This email already has an account" with links to sign in and reset the password. Off: the owner of the email is emailed instead and the form says to check the email, so no one can find out who has an account here.'),
             Toggle::make('verifyEmail')->label('New accounts confirm their email address')->span(2)
                 ->help('They can sign in once they have opened the link emailed to them. Signing in with an emailed code or with Google proves the address too.'),
             CheckboxList::make('defaultRoles')->label('Roles of new accounts')->span(2)

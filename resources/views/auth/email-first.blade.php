@@ -17,7 +17,7 @@
         @include('account::auth.intro')
         @if ($tab === 'register')
             @include('account::auth.register-form', ['active' => true])
-            @include('account::auth.check-email')
+            @includeWhen($checkEmail, 'account::auth.check-email')
         @elseif ($loginEmail || ($errors->any() && is_string(old('email'))))
             @include('account::auth.login-form', ['bag' => 'default', 'active' => true])
         @else

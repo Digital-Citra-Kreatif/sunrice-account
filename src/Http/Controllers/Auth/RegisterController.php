@@ -35,7 +35,7 @@ final class RegisterController
 
     public function check(Request $request): JsonResponse
     {
-        abort_unless(EmailFirst::enabled() && AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
+        abort_unless(EmailFirst::canDisclose($request), 404);
         $redirect = EmailFirst::registration($request);
 
         return response()->json(['redirect' => $redirect?->getTargetUrl()]);
@@ -45,7 +45,7 @@ final class RegisterController
     {
         abort_unless(AuthPortal::allows('registrationForm', AuthPortal::current($request)), 404);
         try {
-            if (EmailFirst::enabled() && ($redirect = EmailFirst::registration($request)) !== null) {
+            if (EmailFirst::canDisclose($request) && ($redirect = EmailFirst::registration($request)) !== null) {
                 return $redirect;
             }
 

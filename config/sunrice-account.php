@@ -20,7 +20,7 @@ return [
     |
     */
 
-    // Opt in only if visitors may learn which email addresses have accounts.
+    // Only differentiates addresses with revealExistingEmail on and the registration form open.
     'email_first_login' => false,
 
     'auth' => [

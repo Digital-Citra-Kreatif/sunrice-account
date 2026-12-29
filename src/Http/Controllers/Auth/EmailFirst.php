@@ -11,6 +11,7 @@ use Sunrice\Account\Auth\Throttle;
 use Sunrice\Account\Auth\Users;
 use Sunrice\Account\Routing\AccountRoutes;
 use Sunrice\Account\Routing\AuthPortal;
+use Sunrice\Account\Settings\AccountSettings;
 use Sunrice\Account\Support\FieldNames;
 
 /** Optional guest email lookup. The result selects a form, never a signed-in identity. */
@@ -19,6 +20,12 @@ final class EmailFirst
     public static function enabled(): bool
     {
         return config('sunrice-account.email_first_login') === true;
+    }
+
+    public static function canDisclose(Request $request): bool
+    {
+        return self::enabled() && app(AccountSettings::class)->revealExistingEmail
+            && AuthPortal::allows('registrationForm', AuthPortal::current($request));
     }
 
     public static function key(Request $request, string $form): string
@@ -34,7 +41,7 @@ final class EmailFirst
             throw $e->errorBag('continue')->redirectTo(AccountRoutes::url('sunrice.account.login'));
         }
 
-        if (AuthPortal::allows('registrationForm', AuthPortal::current($request)) && Users::findByEmail($email) === null) {
+        if (self::canDisclose($request) && Users::findByEmail($email) === null) {
             return redirect()->to(AccountRoutes::url('sunrice.account.register'))
                 ->with(self::key($request, 'register'), $email)
                 ->with('account.status', __('account::auth.login.unknown'));

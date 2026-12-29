@@ -11,7 +11,7 @@
     <a class="account-button account-button--google" href="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.google') }}">{{ __('account::auth.register.with_google') }}</a>
     <p class="account-auth__or">{{ __('account::auth.login.or') }}</p>
 @endif
-<form @if ($emailFirst ?? false) data-check-email="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.check') }}" @endif method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.store') }}" class="account-form">
+<form @if ($checkEmail ?? false) data-check-email="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.check') }}" @endif method="POST" action="{{ \Sunrice\Account\Routing\AccountRoutes::url('sunrice.account.register.store') }}" class="account-form">
     @csrf <x-honeypot />
     <label class="account-field"><span>{{ __('account::auth.fields.name') }}</span>
         <input type="text" name="name" @include(\Sunrice\Account\View\Layout::view('partials.aria'), ['name' => 'name']) value="{{ \Sunrice\Account\View\FormErrors::old($errors, 'register', 'name') }}" required maxlength="120" autocomplete="name" @if ($active) autofocus @endif>

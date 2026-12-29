@@ -19,7 +19,10 @@ scope, structure and order; read it before starting a task.
 - No feature detection (`method_exists`, reflection) between packages: state versions in
   `composer.json`.
 - Security by default: every route and page declares what guards it; validate all input, escape
-  all output; messages never reveal whether an email has an account.
+  all output. Keep account existence private by default. Only the public customer forms may
+  disclose it with explicit `revealExistingEmail` consent and open registration. The rate-limited
+  email-first handoff additionally requires `email_first_login`. Never extend this exception to
+  password checks, code delivery, recovery, verification or staff sign-in.
 - Every task ships Pest tests (Orchestra Testbench). Before opening a PR run `composer test`,
   `composer lint` and `composer analyse` (Larastan at `level: max`; no ignores without a comment).
 - Until 1.0 there is no backwards compatibility to keep, but record every change in

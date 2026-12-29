@@ -2,8 +2,10 @@
 
 ## 0.3.18 (2026-12-29)
 
-- Add opt-in `email_first_login` for customer sign-in and registration. It discloses whether an
-  email is registered where registration is open. Existing sites keep the two tabs by default.
+- Add opt-in `email_first_login` for customers. With the registration form open and
+  `revealExistingEmail` also enabled, visitors can discover registered addresses from the
+  redirects and notices despite rate limits. Leave disclosure off for a private email step.
+  Existing sites keep the two tabs by default.
 
 ## 0.3.17 (2026-12-25)
 
