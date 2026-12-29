@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.18 (2026-12-29)
 
 - Add opt-in `email_first_login` for customer sign-in and registration. It discloses whether an
   email is registered where registration is open. Existing sites keep the two tabs by default.
