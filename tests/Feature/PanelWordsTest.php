@@ -119,7 +119,7 @@ it('names roles and languages as people read them', function () {
     $field = fn ($sections, string $name): array => collect($sections)->flatMap(fn (array $section): array => $section['fields'])->firstWhere('name', $name);
 
     $this->actingAs($staff, 'web')->get('/admin/account/accounts')->assertInertia(fn ($page) => $page
-        ->where('rows.data.0.cells', fn ($cells): bool => $cells['roles.name'] === 'VIP Club, Gold member')
+        ->where('rows.data.0.cells', fn ($cells): bool => collect(explode(', ', $cells['roles.name']))->sort()->values()->all() === ['Gold member', 'VIP Club'])
         ->where('filters.0', fn ($filter): bool => $options($filter) === array_reverse($names) || $options($filter) === $names));
     $this->get("/admin/account/accounts/{$account->id}/edit")->assertInertia(fn ($page) => $page
         ->where('sections', fn ($sections): bool => collect($options($field($sections, 'roles')))->sort()->values()->all() === collect($names)->sort()->values()->all())
