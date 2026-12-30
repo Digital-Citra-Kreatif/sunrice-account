@@ -172,13 +172,13 @@ it('offers and accepts only safe roles in Settings → Accounts', function () {
     accountSettings(['defaultRoles' => []]);
 
     saveAccountsPage(['defaultRoles' => ['member']])->assertSessionHasErrors('defaultRoles');
-    expect(session('errors')->first('defaultRoles'))->toContain('"member"')->toContain(Panel::ACCESS);
+    expect(session('errors')->first('defaultRoles'))->toContain('"Member"')->toContain('staff permissions');
     saveAccountsPage(['defaultRoles' => ['super-admin']])->assertSessionHasErrors('defaultRoles');
     saveAccountsPage(['defaultRoles' => ['club']])->assertSessionHasNoErrors();
     expect(Account::settings()->roles())->toBe(['club']);
 
     $this->get('/admin/settings/accounts')->assertInertia(fn ($page) => $page
-        ->where('form.0.fields', fn ($fields): bool => collect($fields)->firstWhere('name', 'defaultRoles')['options'] == [['value' => 'club', 'label' => 'club', 'group' => null]]));
+        ->where('form.0.fields', fn ($fields): bool => collect($fields)->firstWhere('name', 'defaultRoles')['options'] == [['value' => 'club', 'label' => 'Club', 'group' => null]]));
 });
 
 it('saves the other settings while an unsafe role is saved, which it explains and lets go of', function () {
@@ -188,7 +188,7 @@ it('saves the other settings while an unsafe role is saved, which it explains an
     $labels = array_column(collect($form()['sections'][0]['fields'])->firstWhere('name', 'defaultRoles')['options'], 'label', 'value');
 
     expect($labels)->toHaveKey('member')->not->toHaveKey('editor')
-        ->and($labels['member'])->toContain('not given to new accounts')->toContain(Panel::ACCESS);
+        ->and($labels['member'])->toStartWith('Member (')->toContain('not given to new accounts');
 
     // The page as shown, with another setting changed.
     saveAccountsPage([...$form()['values'], 'phone' => 'required'])->assertSessionHasNoErrors();

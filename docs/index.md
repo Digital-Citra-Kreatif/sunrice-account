@@ -722,7 +722,8 @@ since 0.3.2) holding its tries and whether it was used; rows of long-expired cod
 codes are sent.
 
 **Google** (`googleLogin`): set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (or
-`services.google`) and give Google the callback URL `https://your-site/account/login/google/callback`.
+`services.google`) and give Google the callback URL `https://your-site/account/login/google/callback`
+(Settings → Accounts shows yours, after "For developers").
 
 - An account linked to the Google user signs in (even if its email changed since). Google verifies only
   the address it vouches for: an account whose address was changed on the profile page stays to be

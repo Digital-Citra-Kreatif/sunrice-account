@@ -27,6 +27,7 @@ use Sunrice\Admin\Resources\Forms\Textarea;
 use Sunrice\Admin\Resources\Forms\TextInput;
 use Sunrice\Admin\Resources\Forms\Toggle;
 use Sunrice\Admin\Settings\Settings;
+use Sunrice\Admin\Users\RoleResource;
 
 /**
  * The account settings: Settings → Accounts (`/admin/settings/accounts`,
@@ -240,12 +241,12 @@ final class AccountSettings extends Settings
             Toggle::make('verifyEmail')->label('New accounts confirm their email address')->span(2)
                 ->help('They can sign in once they have opened the link emailed to them. Signing in with an emailed code or with Google proves the address too.'),
             CheckboxList::make('defaultRoles')->label('Roles of new accounts')->span(2)
-                ->options(fn (): array => self::roleOptions())
+                ->options(fn (): array => self::roleOptions())->verbatim()
                 ->rules([self::rule(self::checkRoles(...))])
                 ->help('Only roles without staff permissions: new accounts never open the admin.'),
             TextInput::make('path')->label('Account address')->maxLength(60)->placeholder(self::configuredPrefix())
                 ->rules([self::rule(self::checkPath(...))])
-                ->help(fn (): string => 'Where the account pages are now: '.self::addresses().'. Lowercase letters, numbers and dashes.')
+                ->help(self::pathHelp(...))
                 ->warnWhenChanged('Links to the old address stop working, and so does sign-in with Google until its callback address is changed in Google Cloud.'),
             Select::make('phone')->label('Phone number at registration')->required()
                 ->options(['off' => 'Not asked', 'optional' => 'Optional', 'required' => 'Required']),
@@ -268,7 +269,9 @@ final class AccountSettings extends Settings
             NumberInput::make('codeMinutes')->label('A code works for (minutes)')->integer()->min(1)->max(60)->required()->showWhen('loginCode'),
             Toggle::make('googleLogin')->label('Sign in with Google')->span(2)
                 ->rules([self::rule(self::checkGoogle(...))])
-                ->help(fn (): string => 'Needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Give Google the callback address '.url('/'.AccountRoutes::prefix().'/'.AccountRoutes::path('login').'/google/callback').' (it changes with the account address).'),
+                ->help('People sign in with the Google account they already have. It works once your developer has connected Google.')
+                ->developerHelp(self::say('Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and give Google your site\'s address with `:path` as the callback address. It changes with the account address.',
+                    ['path' => '/'.AccountRoutes::prefix().'/'.AccountRoutes::path('login').'/google/callback'])),
         ]);
     }
 
@@ -302,21 +305,22 @@ final class AccountSettings extends Settings
             if ($prefix === null) {
                 continue; // a plugin's email: its settings are the plugin's
             }
-            $label = $email->label;
+            $name = ['email' => self::say($email->label)];
+            $description = self::say($email->description);
             if (! $email->locked) {
-                $fields[] = Toggle::make($prefix.'Email')->label('Send "'.$label.'"')->span(2)->help($email->description);
+                $fields[] = Toggle::make($prefix.'Email')->label(self::say('Send ":email"', $name))->span(2)->help($description);
             }
-            $fields[] = Pairs::make($prefix.'Subject')->label('"'.$label.'" subject')->fixed(Locales::names())->maxLength(2000)->span(2)
-                ->help(($email->locked ? $email->description.' ' : '').'Empty: the default subject. :name and :site are filled in.');
+            $fields[] = Pairs::make($prefix.'Subject')->label(self::say('":email" subject', $name))->fixed(Locales::names())->maxLength(2000)->span(2)
+                ->help(($email->locked ? $description.' ' : '').self::say('Empty: the default subject. :name and :site are filled in.'));
             if ($email->audience === 'staff') {
-                $fields[] = CheckboxList::make($prefix.'Roles')->label('"'.$label.'" goes to the staff roles')->span(2)
-                    ->options(fn (): array => self::staffRoles())->default(self::defaultStaffRoles())
+                $fields[] = CheckboxList::make($prefix.'Roles')->label(self::say('":email" goes to the staff roles', $name))->span(2)
+                    ->options(fn (): array => self::staffRoles())->verbatim()->default(self::defaultStaffRoles())
                     ->help('Roles that open the admin. Each person gets it once.');
-                $fields[] = ListInput::make($prefix.'Addresses')->label('"'.$label.'" also goes to the addresses')->emails()->max(20)->span(2);
+                $fields[] = ListInput::make($prefix.'Addresses')->label(self::say('":email" also goes to the addresses', $name))->emails()->max(20)->span(2);
             }
         }
 
-        return Section::make('Emails')->description('What the account emails say, and who gets the staff emails. Their texts are in the translations; an app can replace an email with resources/views/vendor/account/emails/{key}.blade.php.')
+        return Section::make('Emails')->description('The subject of each account email, and who gets the staff emails. Your developer can change the rest of their texts.')
             ->columns(2)->schema($fields);
     }
 
@@ -331,13 +335,17 @@ final class AccountSettings extends Settings
         return AccountRoutes::path('prefix');
     }
 
-    /** "/account (and /en/account…)": where the account pages are now, in each language. */
-    private static function addresses(): string
+    /** Where the account pages are now, in the main language and the next ("/account (and /en/account in English)"). */
+    private static function pathHelp(): string
     {
         $prefix = AccountRoutes::prefix();
-        $others = array_keys(self::otherLanguages());
+        foreach (self::otherLanguages() as $locale => $language) {
+            return self::say('Where the account pages are now: :address (and :other in :language). Lowercase letters, numbers and dashes.', [
+                'address' => '/'.$prefix, 'other' => Locales::prefix((string) $locale).'/'.$prefix, 'language' => $language,
+            ]);
+        }
 
-        return '/'.$prefix.($others === [] ? '' : ' (and '.Locales::prefix((string) $others[0]).'/'.$prefix.' in '.Locales::names()[$others[0]].')');
+        return self::say('Where the account pages are now: :address. Lowercase letters, numbers and dashes.', ['address' => '/'.$prefix]);
     }
 
     /** @return list<string> super admins and administrators */
@@ -353,7 +361,7 @@ final class AccountSettings extends Settings
      * super admin's, and roles with the panel's access permission), never
      * customers' roles, which would email every account.
      *
-     * @return array<string, string>
+     * @return array<string, string> name => how people read it
      */
     public static function staffRoles(): array
     {
@@ -364,7 +372,7 @@ final class AccountSettings extends Settings
         $roles = [];
         foreach ($names as $name) {
             if (is_string($name)) {
-                $roles[$name] = $name;
+                $roles[$name] = RoleResource::displayName($name);
             }
         }
 
@@ -383,10 +391,10 @@ final class AccountSettings extends Settings
     {
         $allowed = app(SelfRegistrationRoles::class);
         $safe = $allowed->safe();
-        $options = array_combine($safe, $safe);
+        $options = array_combine($safe, array_map(RoleResource::displayName(...), $safe));
         foreach (app(self::class)->roles() as $role) {
-            $refusal = $allowed->refusal($role);
-            $options[$role] = $refusal === null ? $role : "{$role} (not given to new accounts: {$refusal})";
+            $name = RoleResource::displayName($role);
+            $options[$role] = $allowed->refusal($role) === null ? $name : self::say(':role (not given to new accounts: it has staff permissions)', ['role' => $name]);
         }
 
         return $options;
@@ -410,9 +418,8 @@ final class AccountSettings extends Settings
     private static function checkRoles(mixed $value): ?string
     {
         foreach (array_diff(array_filter(is_array($value) ? $value : [], 'is_string'), app(self::class)->roles()) as $role) {
-            $refusal = app(SelfRegistrationRoles::class)->refusal($role);
-            if ($refusal !== null) {
-                return "New accounts can't get \"{$role}\": {$refusal}.";
+            if (app(SelfRegistrationRoles::class)->refusal($role) !== null) {
+                return self::say('New accounts can\'t get ":role": it has staff permissions. Choose another role.', ['role' => RoleResource::displayName($role)]);
             }
         }
 
@@ -426,17 +433,17 @@ final class AccountSettings extends Settings
             return null;
         }
         if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $path) !== 1) {
-            return 'Use lowercase letters, numbers and dashes, like "my-account".';
+            return self::say('Use lowercase letters, numbers and dashes, like "my-account".');
         }
         $admin = trim(app(Panel::class)->getPath(), '/');
         if ($path === $admin || in_array($path, Locales::segments(), true)) {
-            return 'That address is the admin\'s or a language\'s.';
+            return self::say('The admin or a language already uses that address. Choose another.');
         }
         // The app's own pages there would be hidden behind the account pages (or hide them).
         foreach (RouteFacade::getRoutes()->getRoutes() as $route) {
             $uri = trim($route->uri(), '/');
             if (! str_starts_with((string) $route->getName(), 'sunrice.account.') && ($uri === $path || str_starts_with($uri, $path.'/'))) {
-                return 'The site already has pages at /'.$path.'. Choose another address.';
+                return self::say('The site already has pages at :address. Choose another address.', ['address' => '/'.$path]);
             }
         }
 
@@ -450,7 +457,7 @@ final class AccountSettings extends Settings
             return null;
         }
 
-        return preg_match('#^https?://[^\s/$.?\#].[^\s]*$#i', $link) === 1 ? null : 'Use a site path (/terms) or a full URL (https://…).';
+        return preg_match('#^https?://[^\s/$.?\#].[^\s]*$#i', $link) === 1 ? null : self::say('Use a site path (/terms) or a full URL (https://…).');
     }
 
     /** A path on this site: no scheme, no host, nothing that leaves it ("//evil.test"). */
@@ -462,12 +469,24 @@ final class AccountSettings extends Settings
         }
 
         return preg_match('#^/?(?!/)[A-Za-z0-9\-._~/%]*(?:\?[A-Za-z0-9\-._~/%=&+]*)?$#', $path) === 1 && ! str_contains($path, '//') && ! str_contains($path, '\\')
-            ? null : 'Use a path on the site, like /welcome.';
+            ? null : self::say('Use a path on the site, like /welcome.');
     }
 
     private static function checkGoogle(mixed $value): ?string
     {
         return filter_var($value, FILTER_VALIDATE_BOOLEAN) && ! Google::configured()
-            ? 'Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET first.' : null;
+            ? self::say('Ask your developer to connect Google first.') : null;
+    }
+
+    /**
+     * A text with values in it, or an error, in the panel's language (the form says plain texts itself).
+     *
+     * @param  array<string, string>  $replace
+     */
+    private static function say(string $text, array $replace = []): string
+    {
+        $said = __($text, $replace);
+
+        return is_string($said) ? $said : $text;
     }
 }

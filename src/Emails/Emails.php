@@ -35,7 +35,7 @@ final class Emails
         $this->register(
             new EmailDefinition(self::WELCOME, 'Welcome', 'account::emails.welcome', description: 'When a new account is ready (after its email is verified, while verification is on).'),
             new EmailDefinition(self::VERIFY, 'Verify email', 'account::auth.verify.mail', locked: true, description: 'The link that verifies a new account\'s email address.'),
-            new EmailDefinition(self::RESET, 'Password reset', 'account::auth.reset.mail', locked: true, description: 'The link to choose a new password.'),
+            new EmailDefinition(self::RESET, 'Password reset link', 'account::auth.reset.mail', locked: true, description: 'The link to choose a new password.'),
             new EmailDefinition(self::EXISTING, 'Account already exists', 'account::auth.register.existing', locked: true, description: 'When someone tries to register with an email that has an account.'),
             new EmailDefinition(self::LOGIN_CODE, 'Sign-in code', 'account::auth.code.mail', locked: true, description: 'A code to sign in with (while sign-in by code is on).'),
             new EmailDefinition(self::STAFF_REGISTRATION, 'New account', 'account::emails.staff_registration', 'staff', description: 'To staff: someone created an account.'),
