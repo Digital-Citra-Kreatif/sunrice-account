@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.19 (2026-12-31)
 
 - Administration → Accounts, an account's page and Settings → Accounts are fully in Indonesian for staff who
   use the panel in it: labels, help, options, confirmations, messages, errors and activity log lines.
