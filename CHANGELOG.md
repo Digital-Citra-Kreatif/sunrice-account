@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Administration → Accounts, an account's page and Settings → Accounts are fully in Indonesian for staff who
+  use the panel in it: labels, help, options, confirmations, messages, errors and activity log lines.
+- Accounts has an icon in the menu.
+- Roles show by name ("Gold member" for `gold-member`), as in Users and Roles, also in the exported list; an
+  account's language shows as "Bahasa Indonesia" instead of `id`. What is stored stays the same.
+- Settings → Accounts no longer asks staff for developer work: the Google credentials and the callback path
+  are in a line marked "For developers", and refused roles are explained without permission names.
+  `php artisan account:check` still names the permissions.
+- The "Password reset" email is called "Password reset link" in the settings.
+
 ## 0.3.18 (2026-12-29)
 
 - Add opt-in `email_first_login` for customers. With the registration form open and

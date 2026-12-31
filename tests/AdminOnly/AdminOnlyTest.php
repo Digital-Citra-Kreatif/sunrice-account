@@ -156,6 +156,12 @@ it('shows and saves Settings → Accounts', function () {
     expect(Account::settings()->phone)->toBe('required')->and(Account::settings()->path)->toBe('members');
 });
 
+it('has its own Indonesian for words the panel lacks and only the CMS has', function () {
+    $own = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/lang/id.json'), true);
+
+    expect($own)->toHaveKeys(['Phone', 'Required', 'Message', 'Message in other languages']);
+});
+
 it('manages accounts in Administration → Accounts', function () {
     $member = siteUser();
     Account::profile($member)->forceFill(['locale' => 'id'])->save();

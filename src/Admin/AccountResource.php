@@ -36,7 +36,9 @@ use Sunrice\Admin\Resources\Tables\Table;
 use Sunrice\Admin\Security\AccountGuard;
 use Sunrice\Admin\Security\SecurityLog;
 use Sunrice\Admin\Support\Card;
+use Sunrice\Admin\Support\PanelLocale;
 use Sunrice\Admin\Users\PermissionRank;
+use Sunrice\Admin\Users\RoleResource;
 
 /**
  * Administration → Accounts: the site's accounts (users who don't open the
@@ -83,7 +85,7 @@ class AccountResource extends Resource
 
     public static function navigationIcon(): string
     {
-        return 'contact';
+        return 'globe';
     }
 
     public static function navigationSort(): int
@@ -129,7 +131,7 @@ class AccountResource extends Resource
                 Column::make('name')->searchable()->sortable(),
                 Column::make('email')->searchable()->sortable(),
                 Column::make('roles.name')->label('Roles')->badge()
-                    ->state(fn (Model $user): string => implode(', ', static::roleNames($user))),
+                    ->state(fn (Model $user): string => implode(', ', array_map(RoleResource::displayName(...), static::roleNames($user)))),
                 Column::make('verified')->label('Email verified')->boolean()
                     ->state(fn (Model $user): bool => $user->getAttribute('email_verified_at') !== null),
                 Column::make('deletion')->label('Asked to be deleted')->boolean()
@@ -211,7 +213,7 @@ class AccountResource extends Resource
         $card->rows([
             'Email verified' => $verified instanceof \DateTimeInterface ? $verified : static::say('No'),
             'Deletion asked' => $profile->deletion_requested_at,
-            'Language' => $profile->locale,
+            'Language' => static::languageName($profile->locale),
             'Marketing emails' => $profile->accepts_marketing ? ($profile->marketing_consent_at ?? static::say('Yes')) : static::say('No'),
             'Password' => $profile->password_set ? static::say('Set') : static::say('Not set: signs in with a code or Google'),
             'Google' => DB::table(SignInWithGoogle::TABLE)->where('user_id', $record->getKey())->exists() ? static::say('Linked') : null,
@@ -249,9 +251,10 @@ class AccountResource extends Resource
 
                 return static::roles()
                     ->filter(fn (Role $role): bool => $actor instanceof Model && $rank->canManageRole($actor, $role))
-                    ->mapWithKeys(fn (Role $role): array => [$role->name => $role->name])
+                    ->mapWithKeys(fn (Role $role): array => [$role->name => RoleResource::displayName($role->name)])
                     ->all();
             })
+            ->verbatim()
             ->loadUsing(fn (Model $user): array => static::roleNames($user))
             ->saveUsing(function (Model $user, mixed $chosen): void {
                 // Roles that aren't offered (another guard's, a staff role, ones out of the editor's reach) stay as they are.
@@ -290,7 +293,7 @@ class AccountResource extends Resource
     /** @return array<string, string> the site roles, for the list's filter */
     protected static function siteRoles(): array
     {
-        return static::roles()->mapWithKeys(fn (Role $role): array => [$role->name => $role->name])->all();
+        return static::roles()->mapWithKeys(fn (Role $role): array => [$role->name => RoleResource::displayName($role->name)])->all();
     }
 
     /** @return list<string> the account's roles on the panel's guard, sorted */
@@ -306,6 +309,12 @@ class AccountResource extends Resource
         }
 
         return Profile::forUser($user);
+    }
+
+    /** A language as people read it ("Bahasa Indonesia"); one neither the panel nor the site has stays a code. */
+    protected static function languageName(?string $locale): ?string
+    {
+        return $locale === null ? null : PanelLocale::available()[$locale] ?? Locales::names()[$locale] ?? $locale;
     }
 
     /** The language the account reads its emails in: its own, else the site's main one. */
